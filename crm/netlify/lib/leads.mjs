@@ -1,0 +1,109 @@
+// Lidlar bo'yicha biznes mantiq: tekshirish, yaratish, yangilash, o'chirish.
+import { randomUUID } from 'node:crypto'
+import { openStore, updateDocument } from './store.mjs'
+import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS } from '../../shared/constants.js'
+
+const DOC = 'leads'
+const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n)
+
+/** +998XXXXXXXXX ko'rinishiga keltiradi; yaroqsiz bo'lsa null. */
+export function normalizePhone(raw) {
+  const digits = String(raw ?? '').replace(/\D/g, '')
+  const local = digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : digits.length === 9 ? digits : null
+  return local ? `+998${local}` : null
+}
+
+export function parseNewLead(input) {
+  const name = clip(input.name, LIMITS.name)
+  const phone = normalizePhone(input.phone)
+  if (name.length < 2) return { error: 'Ismni kiriting' }
+  if (!phone) return { error: 'Telefon raqam noto‘g‘ri' }
+  const tariff = TARIFF_KEYS.includes(input.tariff) ? input.tariff : null
+  return {
+    value: {
+      name,
+      phone,
+      tariff,
+      source: clip(input.source, LIMITS.source) || 'sayt',
+      utm: {
+        source: clip(input.utm_source, LIMITS.utm),
+        medium: clip(input.utm_medium, LIMITS.utm),
+        campaign: clip(input.utm_campaign, LIMITS.utm),
+      },
+      lang: clip(input.lang, 5).toLowerCase() || 'uz',
+    },
+  }
+}
+
+const emptyDoc = () => ({ leads: [] })
+
+/** Yangi lid; xuddi shu telefon raqam bo'lsa — yangi lid ochilmaydi, tarixga yoziladi. */
+export async function createLead(parsed, now = new Date()) {
+  const store = await openStore('crm')
+  const at = now.toISOString()
+  const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
+    const existing = doc.leads.find((l) => l.phone === parsed.phone)
+    if (existing) {
+      existing.repeatCount = (existing.repeatCount || 0) + 1
+      existing.updatedAt = at
+      existing.history.push({ at, by: 'sayt', from: existing.status, to: existing.status, comment: 'Qayta ariza qoldirdi' })
+      return { id: existing.id, duplicate: true }
+    }
+    const lead = {
+      id: randomUUID(),
+      ...parsed,
+      status: 'new',
+      createdAt: at,
+      updatedAt: at,
+      repeatCount: 0,
+      lastComment: null,
+      history: [{ at, by: 'sayt', from: null, to: 'new', comment: '' }],
+    }
+    doc.leads.push(lead)
+    return { id: lead.id, duplicate: false }
+  })
+  return { id: out.id, duplicate: out.duplicate }
+}
+
+export async function listLeads() {
+  const store = await openStore('crm')
+  const cur = await store.getWithEtag(DOC)
+  const leads = cur?.data?.leads || []
+  return leads.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+}
+
+/** patch: { status?, comment?, tariff? } */
+export async function updateLead(id, patch, by, now = new Date()) {
+  if (patch.status !== undefined && !STATUS_KEYS.includes(patch.status)) return { error: 'Status noto‘g‘ri', code: 400 }
+  if (patch.tariff !== undefined && patch.tariff !== null && !TARIFF_KEYS.includes(patch.tariff)) return { error: 'Tarif noto‘g‘ri', code: 400 }
+  const comment = patch.comment === undefined ? undefined : clip(patch.comment, LIMITS.comment)
+  const at = now.toISOString()
+  const store = await openStore('crm')
+  const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
+    const lead = doc.leads.find((l) => l.id === id)
+    if (!lead) return { abort: true, error: 'Lid topilmadi', code: 404 }
+    const from = lead.status
+    if (patch.status !== undefined) lead.status = patch.status
+    if (patch.tariff !== undefined) lead.tariff = patch.tariff
+    if (patch.status !== undefined || comment) {
+      lead.history.push({ at, by, from, to: lead.status, comment: comment || '' })
+    }
+    if (comment) lead.lastComment = { text: comment, at, by }
+    lead.updatedAt = at
+    return { lead }
+  })
+  return out.abort ? { error: out.error, code: out.code } : { lead: out.lead }
+}
+
+export async function deleteLead(id) {
+  const store = await openStore('crm')
+  const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
+    const i = doc.leads.findIndex((l) => l.id === id)
+    if (i < 0) return { abort: true, error: 'Lid topilmadi', code: 404 }
+    doc.leads.splice(i, 1)
+    return {}
+  })
+  return out.abort ? { error: out.error, code: out.code } : { ok: true }
+}
+
+export { STATUS_LABEL }
