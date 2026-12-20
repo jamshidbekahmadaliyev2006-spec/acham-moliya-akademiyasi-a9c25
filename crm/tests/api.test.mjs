@@ -33,10 +33,12 @@ test('login: noto‘g‘ri parol 401, to‘g‘ri parol cookie beradi', async ()
   assert.equal((await me.json()).user, '911440588')
 })
 
-test('login: 8 xato urinishdan keyin 429', async () => {
-  let last
-  for (let i = 0; i < 9; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
-  assert.equal(last.status, 429)
+test('login: ketma-ket xatolar bloklamaydi, keyin to‘g‘ri parol kiradi', async () => {
+  for (let i = 0; i < 3; i++) {
+    const r = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
+    assert.equal(r.status, 401)
+  }
+  assert.match(await login('9.9.9.9'), /^crm_session=/)
 })
 
 test('lidlar ro‘yxati sessiyasiz 401', async () => {

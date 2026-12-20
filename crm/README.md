@@ -23,7 +23,7 @@ crm/
 
 | Metod | Yo'l | Kimga |
 |---|---|---|
-| POST | `/api/auth/login`, `/api/auth/logout` | hamma (login 15 daqiqada 8 urinish) |
+| POST | `/api/auth/login`, `/api/auth/logout` | hamma (login: bloklash yo‘q, xato urinishdan keyin 1 soniya kutish) |
 | GET | `/api/auth/me` | sessiya |
 | POST | `/api/leads` | **ommaviy** — landing formasi (CORS faqat `CRM_ALLOWED_ORIGINS`) |
 | GET | `/api/leads` | sessiya |

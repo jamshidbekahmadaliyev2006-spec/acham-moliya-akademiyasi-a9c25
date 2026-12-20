@@ -1,10 +1,10 @@
 // /api/auth/login | /api/auth/logout | /api/auth/me
 import { checkCredentials, signSession, sessionCookie, getSession } from '../lib/auth.mjs'
-import { json, fail, readJson, clientIp } from '../lib/http.mjs'
-import { rateLimit, resetLimit } from '../lib/ratelimit.mjs'
+import { json, fail, readJson } from '../lib/http.mjs'
 
-const LOGIN_MAX = 8
-const LOGIN_WINDOW_MS = 15 * 60 * 1000
+// Vaqt bilan bloklash yo'q. Har bir xato urinishdan keyin qisqa kutish parolni tez-tez sinab ko'rishni sekinlashtiradi.
+const FAIL_DELAY_MS = 1000
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export default async function handler(req, context) {
   const action = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop()
@@ -22,14 +22,11 @@ export default async function handler(req, context) {
     if (req.headers.get('x-requested-with') !== 'crm') return fail(403, 'Ruxsat yo‘q')
     const body = await readJson(req)
     if (!body) return fail(400, 'So‘rov noto‘g‘ri')
-    const ip = clientIp(req, context)
-    const rl = await rateLimit({ scope: 'login', id: ip, max: LOGIN_MAX, windowMs: LOGIN_WINDOW_MS })
-    if (!rl.allowed) {
-      return fail(429, `Juda ko‘p urinish. ${Math.ceil(rl.retryAfter / 60)} daqiqadan keyin qayta urining`, { 'retry-after': String(rl.retryAfter) })
-    }
     const user = checkCredentials(body.username, body.password)
-    if (!user) return fail(401, 'Login yoki parol noto‘g‘ri')
-    await resetLimit({ scope: 'login', id: ip })
+    if (!user) {
+      await sleep(FAIL_DELAY_MS)
+      return fail(401, 'Login yoki parol noto‘g‘ri')
+    }
     return json({ user }, 200, { 'set-cookie': sessionCookie(req, signSession(user)) })
   }
 
