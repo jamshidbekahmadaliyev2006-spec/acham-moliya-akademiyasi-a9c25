@@ -71,19 +71,19 @@ export default function LeadForm({ id, source, title, badge = true }) {
           Yuborib bo‘lmadi. <a href={telegramFallback(name.trim(), phone)} target="_blank" rel="noopener noreferrer">Telegram orqali yozing →</a>
         </p>
       )}
-      <p className="lf-note">Narx va shartlarni menejer qo‘ng‘iroqda tushuntiradi.</p>
+      <p className="lf-note">Narx va shartlarni menejerimiz qo‘ng‘iroqda tushuntiradi.</p>
 
       {done && (
         <div className="lf-ok" role="status" aria-live="polite">
           {duplicate ? (
             <>
               <b>Siz ariza qoldirgansiz</b>
-              <span>Bu raqamdan ariza avval qabul qilingan. Menejer tez orada qo‘ng‘iroq qiladi.</span>
+              <span>Bu raqamdan ariza avval qabul qilingan. Menejerimiz tez orada sizga qo‘ng‘iroq qiladi.</span>
             </>
           ) : (
             <>
               <b>✓ Rahmat!</b>
-              <span>Arizangiz qabul qilindi. Menejer tez orada qo‘ng‘iroq qiladi.</span>
+              <span>Arizangiz qabul qilindi. Menejerimiz tez orada sizga qo‘ng‘iroq qiladi.</span>
             </>
           )}
         </div>

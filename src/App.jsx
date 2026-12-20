@@ -20,7 +20,7 @@ export default function App() {
         <section className="hero">
           <div className="wrap">
             <h1>Biznes pulini <em>raqamlar bilan</em> boshqaring.</h1>
-            <p className="lead">9-yanvar — 7-fevral, Toshkent. Ariza qoldiring — menejer o‘zi qo‘ng‘iroq qiladi.</p>
+            <p className="lead">9-yanvar — 7-fevral, Toshkent. Ariza qoldiring — menejerimiz sizga qo‘ng‘iroq qiladi.</p>
 
             <ul className="features">
               {FEATURES.map((f) => <li key={f}><i aria-hidden="true">✓</i>{f}</li>)}
