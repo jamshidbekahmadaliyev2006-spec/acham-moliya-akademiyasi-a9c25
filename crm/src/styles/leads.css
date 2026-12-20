@@ -37,7 +37,3 @@
   .lead { grid-template-columns: 1fr; padding: 14px; }
   .lead__actions .btn--primary { flex-basis: 100%; order: -1; }
 }
-
-.live { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--s-agreed); vertical-align: middle; }
-.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--s-agreed); animation: pulse 1.8s ease-out infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.55); } 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }

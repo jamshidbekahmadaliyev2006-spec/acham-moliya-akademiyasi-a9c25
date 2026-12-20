@@ -56,7 +56,7 @@ export default function Leads() {
   return (
     <>
       <div className="page__head">
-        <h1>Leadlar <span className="muted">({counts.all})</span> <span className="live" title="Yangi arizalar avtomatik ko‘rinadi"><i />jonli</span></h1>
+        <h1>Leadlar <span className="muted">({counts.all})</span></h1>
         <div className="page__tools">
           <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
           <button className="btn btn--ghost" onClick={() => downloadCsv(visible)} disabled={!visible.length}><Download size={15} /> CSV</button>
