@@ -1,6 +1,6 @@
 # Aqcham Moliya akademiyasi — landing (React + Vite)
 
-Mobil-birinchi landing: ism + telefon formasi, sticky CTA, surish mumkin bo'lgan dastur va tariflar.
+Qisqa mobil-birinchi landing: ism + telefon formasi.
 
 ## Ishga tushirish
 ```bash
@@ -21,5 +21,4 @@ npm run build    # dist/ papkasiga yig'adi
 `.env.example` ga qarang: `VITE_GA4_ID`, `VITE_META_PIXEL_ID`. Bo'sh bo'lsa tracker yuklanmaydi. Hodisalar: `application_form_open`, `lead_submit`, `phone_click`, `telegram_click`.
 
 ## Kontent
-Barcha matnlar `src/data.jsx` da. Narx sahifada ko'rsatilmaydi — menejer aytadi.
-Mijoz logolari: `public/assets/clients/`.
+Sahifa ataylab qisqa (Shanghai Trailer uslubi): sarlavha, forma, 3 afzallik, 3 raqam, 6 mavzu, bitta CTA. Matnlar `src/data.jsx` da. Narx ko'rsatilmaydi — menejer aytadi.

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Arrow from './Arrow'
 import { formatPhone, phoneValid, submitLead, telegramFallback, track } from '../lib'
 
 export default function LeadForm({ id, source, title, badge = true }) {
@@ -56,7 +57,7 @@ export default function LeadForm({ id, source, title, badge = true }) {
 
       <button className="btn btn-gold btn-big lf-btn" type="submit" disabled={busy}>
         <span>{busy ? 'Yuborilmoqda…' : 'Ariza qoldirish'}</span>
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <Arrow />
       </button>
 
       {fail && (
@@ -64,7 +65,7 @@ export default function LeadForm({ id, source, title, badge = true }) {
           Yuborib bo‘lmadi. <a href={telegramFallback(name.trim(), phone)} target="_blank" rel="noopener noreferrer">Telegram orqali yozing →</a>
         </p>
       )}
-      <p className="lf-note">Bepul va majburiyatsiz. Narx va shartlarni menejer tushuntiradi.</p>
+      <p className="lf-note">Narx va shartlarni menejer qo‘ng‘iroqda tushuntiradi.</p>
 
       {done && (
         <div className="lf-ok" role="status" aria-live="polite">
