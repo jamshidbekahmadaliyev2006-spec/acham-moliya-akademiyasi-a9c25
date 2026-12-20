@@ -61,19 +61,24 @@ async function postNetlifyForm(payload) {
 
 /**
  * Ariza CRM'ga (VITE_LEAD_ENDPOINT) yuboriladi. CRM ishlamasa ariza yo'qolmasligi uchun
- * Netlify Forms'ga zaxira sifatida yoziladi.
+ * Netlify Forms'ga zaxira sifatida yoziladi. Qaytaradi: { duplicate } — shu raqam avval ariza qoldirganmi.
  */
 export async function submitLead({ name, phone, source, company }) {
   const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
   const utm = readUtm()
   const payload = { name, phone, source, company, lang: 'uz', ...utm }
-  if (!endpoint) return postNetlifyForm({ name, phone, source, company })
+  if (!endpoint) {
+    await postNetlifyForm({ name, phone, source, company })
+    return { duplicate: false }
+  }
   try {
     const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
     if (!r.ok) throw new Error('endpoint ' + r.status)
+    const data = await r.json().catch(() => ({}))
+    return { duplicate: data.duplicate === true }
   } catch (err) {
     await postNetlifyForm({ name, phone, source: `${source || ''} (zaxira)`, company })
-    return
+    return { duplicate: false }
   }
 }
 

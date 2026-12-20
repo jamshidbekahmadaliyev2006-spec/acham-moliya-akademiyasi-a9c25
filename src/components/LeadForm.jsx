@@ -9,6 +9,7 @@ export default function LeadForm({ id, source, title, badge = true }) {
   const [err, setErr] = useState({})
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  const [duplicate, setDuplicate] = useState(false)
   const [fail, setFail] = useState(false)
 
   const onSubmit = async (e) => {
@@ -22,9 +23,14 @@ export default function LeadForm({ id, source, title, badge = true }) {
     if (company) { setDone(true); return } // bot
     setBusy(true); setFail(false)
     try {
-      await submitLead({ name: name.trim(), phone, source, company })
-      track('lead_submit', { label: source })
-      if (window.fbq) window.fbq('track', 'Lead', { content_name: source })
+      const res = await submitLead({ name: name.trim(), phone, source, company })
+      if (res?.duplicate) {
+        track('lead_duplicate', { label: source }) // takroriy ariza konversiya sifatida sanalmaydi
+        setDuplicate(true)
+      } else {
+        track('lead_submit', { label: source })
+        if (window.fbq) window.fbq('track', 'Lead', { content_name: source })
+      }
       setDone(true)
     } catch {
       track('lead_submit_failed', { label: source })
@@ -69,8 +75,17 @@ export default function LeadForm({ id, source, title, badge = true }) {
 
       {done && (
         <div className="lf-ok" role="status" aria-live="polite">
-          <b>✓ Rahmat!</b>
-          <span>Arizangiz qabul qilindi. Menejer tez orada qo‘ng‘iroq qiladi.</span>
+          {duplicate ? (
+            <>
+              <b>Siz ariza qoldirgansiz</b>
+              <span>Bu raqamdan ariza avval qabul qilingan. Menejer tez orada qo‘ng‘iroq qiladi.</span>
+            </>
+          ) : (
+            <>
+              <b>✓ Rahmat!</b>
+              <span>Arizangiz qabul qilindi. Menejer tez orada qo‘ng‘iroq qiladi.</span>
+            </>
+          )}
         </div>
       )}
     </form>
