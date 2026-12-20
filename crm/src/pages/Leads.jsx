@@ -11,8 +11,10 @@ import ConfirmModal from '../components/ConfirmModal.jsx'
 import { useToast } from '../components/Toast.jsx'
 
 export default function Leads() {
-  const { leads, setLeads, error, loading, refresh } = useLeads()
   const toast = useToast()
+  const { leads, setLeads, error, loading, refresh } = useLeads({
+    onNew: (fresh) => toast(fresh.length === 1 ? `Yangi ariza: ${fresh[0].name}` : `${fresh.length} ta yangi ariza keldi`),
+  })
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
@@ -54,7 +56,7 @@ export default function Leads() {
   return (
     <>
       <div className="page__head">
-        <h1>Leadlar <span className="muted">({counts.all})</span></h1>
+        <h1>Leadlar <span className="muted">({counts.all})</span> <span className="live" title="Yangi arizalar avtomatik ko‘rinadi"><i />jonli</span></h1>
         <div className="page__tools">
           <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
           <button className="btn btn--ghost" onClick={() => downloadCsv(visible)} disabled={!visible.length}><Download size={15} /> CSV</button>
