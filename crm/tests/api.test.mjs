@@ -1,0 +1,114 @@
+import { test, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+
+process.env.CRM_STORE = 'memory'
+process.env.CRM_ADMIN_USER = 'admin'
+process.env.CRM_ADMIN_PASSWORD = 'test-parol-123'
+process.env.CRM_JWT_SECRET = 'test-uchun-uzun-maxfiy-qator-0123456789abcdef'
+process.env.CRM_ALLOWED_ORIGINS = 'https://landing.example'
+
+const auth = (await import('../netlify/functions/auth.mjs')).default
+const leads = (await import('../netlify/functions/leads.mjs')).default
+const { __resetMemoryStore } = await import('../netlify/lib/store.mjs')
+
+const BASE = 'https://crm.example'
+const call = (fn, path, { method = 'GET', body, headers = {}, ip = '1.1.1.1' } = {}) =>
+  fn(new Request(BASE + path, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers }), { ip })
+
+async function login(ip) {
+  const r = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'test-parol-123' }, headers: { 'x-requested-with': 'crm' }, ip })
+  assert.equal(r.status, 200)
+  return r.headers.get('set-cookie').split(';')[0]
+}
+const write = (cookie) => ({ cookie, 'x-requested-with': 'crm' })
+
+beforeEach(() => __resetMemoryStore())
+
+test('login: noto‘g‘ri parol 401, to‘g‘ri parol cookie beradi', async () => {
+  const bad = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'x' }, headers: { 'x-requested-with': 'crm' } })
+  assert.equal(bad.status, 401)
+  const cookie = await login()
+  assert.match(cookie, /^crm_session=/)
+  const me = await call(auth, '/api/auth/me', { headers: { cookie } })
+  assert.equal((await me.json()).user, 'admin')
+})
+
+test('login: 5 xato urinishdan keyin 429', async () => {
+  let last
+  for (let i = 0; i < 6; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
+  assert.equal(last.status, 429)
+})
+
+test('lidlar ro‘yxati sessiyasiz 401', async () => {
+  assert.equal((await call(leads, '/api/leads')).status, 401)
+})
+
+test('ommaviy ariza: yaratadi, CORS beradi, text/plain ham ishlaydi', async () => {
+  const r = await call(leads, '/api/leads', {
+    method: 'POST',
+    headers: { origin: 'https://landing.example', 'content-type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name: 'Ali Valiyev', phone: '+998 90 123 45 67', source: 'hero', utm_campaign: 'spring' }),
+  })
+  assert.equal(r.status, 201)
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://landing.example')
+  const cookie = await login('2.2.2.2')
+  const list = await (await call(leads, '/api/leads', { headers: { cookie } })).json()
+  assert.equal(list.leads.length, 1)
+  assert.equal(list.leads[0].phone, '+998901234567')
+  assert.equal(list.leads[0].utm.campaign, 'spring')
+})
+
+test('begona origin uchun CORS sarlavhasi yo‘q', async () => {
+  const r = await call(leads, '/api/leads', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } })
+  assert.equal(r.headers.get('access-control-allow-origin'), null)
+})
+
+test('tekshiruv: qisqa ism va noto‘g‘ri telefon 400', async () => {
+  assert.equal((await call(leads, '/api/leads', { method: 'POST', body: { name: 'A', phone: '+998901234567' } })).status, 400)
+  assert.equal((await call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali', phone: '123' } })).status, 400)
+})
+
+test('honeypot: saqlanmaydi', async () => {
+  await call(leads, '/api/leads', { method: 'POST', body: { name: 'Bot Bot', phone: '+998901234567', company: 'spam' } })
+  const cookie = await login('3.3.3.3')
+  assert.equal((await (await call(leads, '/api/leads', { headers: { cookie } })).json()).leads.length, 0)
+})
+
+test('takroriy telefon: yangi lid emas, tarixga yoziladi', async () => {
+  const post = () => call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali Valiyev', phone: '901234567' } })
+  await post()
+  const second = await (await post()).json()
+  assert.equal(second.duplicate, true)
+  const cookie = await login('4.4.4.4')
+  const { leads: list } = await (await call(leads, '/api/leads', { headers: { cookie } })).json()
+  assert.equal(list.length, 1)
+  assert.equal(list[0].repeatCount, 1)
+  assert.equal(list[0].history.length, 2)
+})
+
+test('status o‘zgartirish, izoh, CSRF himoyasi, o‘chirish', async () => {
+  await call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali Valiyev', phone: '901234567' } })
+  const cookie = await login('5.5.5.5')
+  const { leads: list } = await (await call(leads, '/api/leads', { headers: { cookie } })).json()
+  const id = list[0].id
+
+  const noCsrf = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'called' }, headers: { cookie } })
+  assert.equal(noCsrf.status, 403)
+
+  const bad = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'nope' }, headers: write(cookie) })
+  assert.equal(bad.status, 400)
+
+  const ok = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'called', comment: 'Ertaga qo‘ng‘iroq' }, headers: write(cookie) })
+  const { lead } = await ok.json()
+  assert.equal(lead.status, 'called')
+  assert.equal(lead.lastComment.text, 'Ertaga qo‘ng‘iroq')
+  assert.equal(lead.history.at(-1).from, 'new')
+
+  assert.equal((await call(leads, `/api/leads/${id}`, { method: 'DELETE', headers: write(cookie) })).status, 200)
+  assert.equal((await call(leads, `/api/leads/${id}`, { method: 'DELETE', headers: write(cookie) })).status, 404)
+})
+
+test('soxta/muddati o‘tgan token qabul qilinmaydi', async () => {
+  const r = await call(leads, '/api/leads', { headers: { cookie: 'crm_session=a.b.c' } })
+  assert.equal(r.status, 401)
+})
