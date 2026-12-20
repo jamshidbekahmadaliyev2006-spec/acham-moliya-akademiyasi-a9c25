@@ -82,7 +82,7 @@ export default function Login({ onLogin }) {
             <input
               type="tel"
               inputMode="numeric"
-              placeholder="(91) 114-05-88"
+              placeholder="(90) 123-45-67"
               value={username}
               onChange={(e) => setUsername(maskPhone(e.target.value))}
               autoComplete="username"

@@ -3,7 +3,7 @@ import { checkCredentials, signSession, sessionCookie, getSession } from '../lib
 import { json, fail, readJson, clientIp } from '../lib/http.mjs'
 import { rateLimit, resetLimit } from '../lib/ratelimit.mjs'
 
-const LOGIN_MAX = 5
+const LOGIN_MAX = 8
 const LOGIN_WINDOW_MS = 15 * 60 * 1000
 
 export default async function handler(req, context) {

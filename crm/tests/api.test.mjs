@@ -33,9 +33,9 @@ test('login: noto‘g‘ri parol 401, to‘g‘ri parol cookie beradi', async ()
   assert.equal((await me.json()).user, '911440588')
 })
 
-test('login: 5 xato urinishdan keyin 429', async () => {
+test('login: 8 xato urinishdan keyin 429', async () => {
   let last
-  for (let i = 0; i < 6; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
+  for (let i = 0; i < 9; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
   assert.equal(last.status, 429)
 })
 
