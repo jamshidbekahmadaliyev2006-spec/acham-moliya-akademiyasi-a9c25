@@ -44,14 +44,6 @@ export default function App() {
             </div>
           </div>
         </section>
-
-        <section className="cta2">
-          <div className="wrap">
-            <h2>Savolingiz bormi?</h2>
-            <a className="btn" href="#ariza" onClick={() => track('application_form_open', { label: 'secondary' })}>ARIZA QOLDIRISH <Arrow /></a>
-            <a className="tg" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer" onClick={() => track('telegram_click')}>yoki Telegram’da yozing →</a>
-          </div>
-        </section>
       </main>
 
       <footer className="foot">
@@ -59,9 +51,12 @@ export default function App() {
           <b>Aqcham Moliya akademiyasi</b>
           <span>Toshkent, Chilonzor tumani, Orion Plaza</span>
           <a href={'tel:' + CONTACT.phone}>{CONTACT.phoneText}</a>
-          <a className="btn-line" href="#ariza">ARIZA QOLDIRISH</a>
         </div>
       </footer>
+
+      <div className="dock">
+        <a className="btn" href="#ariza" onClick={() => track('application_form_open', { label: 'dock' })}>ARIZA QOLDIRISH <Arrow /></a>
+      </div>
     </>
   )
 }

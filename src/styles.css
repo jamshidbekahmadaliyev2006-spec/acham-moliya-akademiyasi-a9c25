@@ -86,3 +86,8 @@ h2{font-size:clamp(24px,6vw,36px);line-height:1.1;font-weight:800;letter-spacing
  .card{padding:24px 22px;font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Ekranning eng pastiga yopishgan "Ariza qoldirish" tugmasi */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(20,16,43,.96) 60%,rgba(20,16,43,0));pointer-events:none}
+.dock .btn{display:flex;width:100%;max-width:520px;margin:0 auto;min-height:56px;pointer-events:auto}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
