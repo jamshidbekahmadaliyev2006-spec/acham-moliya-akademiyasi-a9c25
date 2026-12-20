@@ -13,7 +13,7 @@ crm/
 ├─ src/
 │  ├─ pages/       Login, Leads, Stats
 │  ├─ components/  Layout, LeadCard, modallar, Toast
-│  ├─ lib/         api, stats, csv, format
+│  ├─ lib/         api, stats, excel, format
 │  └─ styles/      base, auth, layout, leads, stats
 ├─ scripts/        dev-server.mjs (lokal API), seed.mjs (demo ma'lumot)
 └─ tests/          api.test.mjs

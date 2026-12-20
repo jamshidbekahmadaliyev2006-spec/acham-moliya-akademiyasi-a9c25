@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Download, RefreshCw, Search } from 'lucide-react'
+import { FileSpreadsheet, RefreshCw, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
 import { useLeads } from '../hooks.js'
 import { api } from '../lib/api.js'
-import { downloadCsv } from '../lib/csv.js'
+import { downloadExcel } from '../lib/excel.js'
 import LeadCard from '../components/LeadCard.jsx'
 import StatusModal from '../components/StatusModal.jsx'
 import HistoryModal from '../components/HistoryModal.jsx'
@@ -59,7 +59,7 @@ export default function Leads() {
         <h1>Leadlar <span className="muted">({counts.all})</span></h1>
         <div className="page__tools">
           <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
-          <button className="btn btn--ghost" onClick={() => downloadCsv(visible)} disabled={!visible.length}><Download size={15} /> CSV</button>
+          <button className="btn btn--ghost" onClick={() => downloadExcel(visible).catch(() => toast('Excel yaratib bo‘lmadi', 'err'))} disabled={!visible.length}><FileSpreadsheet size={15} /> Excel</button>
         </div>
       </div>
 
