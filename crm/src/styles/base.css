@@ -1,0 +1,64 @@
+:root {
+  --navy: #14102b;
+  --purple: #6800ff;
+  --purple-d: #5500d1;
+  --gold: #ffbf00;
+  --bg: #f6f4fb;
+  --card: #fff;
+  --line: #e6e1f2;
+  --text: #1c1733;
+  --muted: #7a7494;
+  --lav: #f0ecfa;
+  --s-new: #2563eb;
+  --s-called: #0d9488;
+  --s-no_answer: #b45309;
+  --s-negotiation: #7c3aed;
+  --s-agreed: #16a34a;
+  --s-rejected: #dc2626;
+}
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.splash { display: grid; place-items: center; min-height: 100vh; color: var(--muted); }
+.muted { color: var(--muted); font-weight: 500; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: 1px solid transparent; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn--primary { background: var(--purple); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--purple-d); }
+.btn--ghost { background: #fff; border-color: var(--line); color: var(--text); }
+.btn--ghost:hover:not(:disabled) { border-color: var(--purple); color: var(--purple); }
+.btn--danger { background: #dc2626; color: #fff; }
+.btn--danger-ghost { background: #fff; border-color: #f5c2c2; color: #dc2626; padding: 9px 12px; }
+.btn--danger-ghost:hover { background: #fef2f2; }
+.icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); }
+.icon-btn:hover { background: var(--lav); }
+.icon-btn--light { color: #d9d2f5; }
+.icon-btn--light:hover { background: rgba(255,255,255,.12); color: #fff; }
+.link { background: none; border: 0; color: var(--purple); text-decoration: underline; padding: 0; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.field { display: grid; gap: 6px; margin-top: 16px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.field select, .field textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); resize: vertical; }
+.field select:focus, .field textarea:focus { outline: 2px solid var(--purple); border-color: transparent; }
+
+.modal-back { position: fixed; inset: 0; background: rgba(20,16,43,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal { background: #fff; border-radius: 16px; width: 100%; max-width: 480px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+.modal__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 8px; }
+.modal__head h3 { font-size: 17px; }
+.modal__body { padding: 8px 18px 16px; overflow: auto; }
+.modal__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 16px; }
+.timeline li { position: relative; font-size: 14px; }
+.timeline li::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--purple); }
+.timeline__time { font-size: 12px; color: var(--muted); }
+.timeline__comment { margin: 4px 0 0; padding: 8px 10px; background: var(--lav); border-radius: 8px; }
+
+.toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 80; }
+.toast { padding: 11px 16px; border-radius: 10px; color: #fff; font-size: 14px; background: #16a34a; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.toast--err { background: #dc2626; }

@@ -1,0 +1,109 @@
+import { useMemo, useState } from 'react'
+import { Download, RefreshCw, Search } from 'lucide-react'
+import { STATUSES } from '../../shared/constants.js'
+import { useLeads } from '../hooks.js'
+import { api } from '../lib/api.js'
+import { downloadCsv } from '../lib/csv.js'
+import LeadCard from '../components/LeadCard.jsx'
+import StatusModal from '../components/StatusModal.jsx'
+import HistoryModal from '../components/HistoryModal.jsx'
+import ConfirmModal from '../components/ConfirmModal.jsx'
+import { useToast } from '../components/Toast.jsx'
+
+export default function Leads() {
+  const { leads, setLeads, error, loading, refresh } = useLeads()
+  const toast = useToast()
+  const [filter, setFilter] = useState('all')
+  const [query, setQuery] = useState('')
+  const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
+  const [busy, setBusy] = useState(false)
+
+  const counts = useMemo(() => {
+    const c = { all: leads?.length || 0 }
+    for (const l of leads || []) c[l.status] = (c[l.status] || 0) + 1
+    return c
+  }, [leads])
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const digits = q.replace(/\D/g, '')
+    return (leads || []).filter(
+      (l) =>
+        (filter === 'all' || l.status === filter) &&
+        (!q || l.name.toLowerCase().includes(q) || (digits && l.phone.replace(/\D/g, '').includes(digits))),
+    )
+  }, [leads, filter, query])
+
+  const replaceLead = (lead) => setLeads((all) => all.map((l) => (l.id === lead.id ? lead : l)))
+  const close = () => setDialog(null)
+
+  async function remove() {
+    setBusy(true)
+    try {
+      await api.deleteLead(dialog.lead.id)
+      setLeads((all) => all.filter((l) => l.id !== dialog.lead.id))
+      toast('Lid o‘chirildi')
+      close()
+    } catch (e) {
+      toast(e.message, 'err')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="page__head">
+        <h1>Leadlar <span className="muted">({counts.all})</span></h1>
+        <div className="page__tools">
+          <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
+          <button className="btn btn--ghost" onClick={() => downloadCsv(visible)} disabled={!visible.length}><Download size={15} /> CSV</button>
+        </div>
+      </div>
+
+      <div className="search">
+        <Search size={18} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ism yoki telefon bo‘yicha qidirish" />
+      </div>
+
+      <div className="chips" role="tablist">
+        <button className={`chip ${filter === 'all' ? 'is-active' : ''}`} onClick={() => setFilter('all')}>Hammasi <b>{counts.all}</b></button>
+        {STATUSES.map((s) => (
+          <button key={s.key} className={`chip chip--${s.key} ${filter === s.key ? 'is-active' : ''}`} onClick={() => setFilter(s.key)}>
+            {s.label} <b>{counts[s.key] || 0}</b>
+          </button>
+        ))}
+      </div>
+
+      {error && <div className="alert">{error} <button className="link" onClick={refresh}>Qayta urinish</button></div>}
+      {leads === null && !error && <div className="empty">Yuklanmoqda…</div>}
+      {leads && !visible.length && <div className="empty">{leads.length ? 'Hech narsa topilmadi' : 'Hozircha arizalar yo‘q'}</div>}
+
+      <div className="list">
+        {visible.map((l) => (
+          <LeadCard
+            key={l.id}
+            lead={l}
+            onStatus={() => setDialog({ type: 'status', lead: l })}
+            onHistory={() => setDialog({ type: 'history', lead: l })}
+            onDelete={() => setDialog({ type: 'delete', lead: l })}
+          />
+        ))}
+      </div>
+
+      {dialog?.type === 'status' && (
+        <StatusModal lead={dialog.lead} onClose={close} onSaved={(l) => { replaceLead(l); toast('Saqlandi') }} onError={(m) => toast(m, 'err')} />
+      )}
+      {dialog?.type === 'history' && <HistoryModal lead={dialog.lead} onClose={close} />}
+      {dialog?.type === 'delete' && (
+        <ConfirmModal
+          title="Lidni o‘chirish"
+          text={`“${dialog.lead.name}” (${dialog.lead.phone}) butunlay o‘chiriladi. Buni qaytarib bo‘lmaydi.`}
+          onConfirm={remove}
+          onClose={close}
+          busy={busy}
+        />
+      )}
+    </>
+  )
+}
