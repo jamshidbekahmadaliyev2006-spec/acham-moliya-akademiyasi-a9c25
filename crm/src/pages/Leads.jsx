@@ -38,6 +38,11 @@ export default function Leads() {
 
   const replaceLead = (lead) => setLeads((all) => all.map((l) => (l.id === lead.id ? lead : l)))
   const close = () => setDialog(null)
+  // Filtr tanlanganda tugma qatorning o'rtasiga suriladi (telefonda surib ko'riladigan qator uchun)
+  const pick = (key, e) => {
+    setFilter(key)
+    e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }
 
   async function remove() {
     setBusy(true)
@@ -68,13 +73,18 @@ export default function Leads() {
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ism yoki telefon bo‘yicha qidirish" />
       </div>
 
-      <div className="chips" role="tablist">
-        <button className={`chip ${filter === 'all' ? 'is-active' : ''}`} onClick={() => setFilter('all')}>Hammasi <b>{counts.all}</b></button>
-        {STATUSES.map((s) => (
-          <button key={s.key} className={`chip chip--${s.key} ${filter === s.key ? 'is-active' : ''}`} onClick={() => setFilter(s.key)}>
-            {s.label} <b>{counts[s.key] || 0}</b>
+      <div className="chips-wrap">
+        <div className="chips" role="tablist" aria-label="Status bo‘yicha filtr">
+          <button role="tab" aria-selected={filter === 'all'} className={`chip ${filter === 'all' ? 'is-active' : ''}`} onClick={(e) => pick('all', e)}>
+            Hammasi <b>{counts.all}</b>
           </button>
-        ))}
+          {STATUSES.map((s) => (
+            <button key={s.key} role="tab" aria-selected={filter === s.key} className={`chip chip--${s.key} ${filter === s.key ? 'is-active' : ''}`} onClick={(e) => pick(s.key, e)}>
+              <i className="chip__dot" />
+              {s.label} <b>{counts[s.key] || 0}</b>
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && <div className="alert">{error} <button className="link" onClick={refresh}>Qayta urinish</button></div>}
