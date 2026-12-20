@@ -11,8 +11,6 @@
 .kpi__value { font-size: 34px; font-weight: 700; color: var(--c); line-height: 1.2; }
 .kpi__hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .kpi--good { --c: var(--s-agreed); } .kpi--info { --c: var(--s-new); } .kpi--warn { --c: var(--s-no_answer); }
-.meter { flex: 1; max-width: 70px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--s-agreed) 14%, #fff); overflow: hidden; }
-.meter i { display: block; height: 100%; border-radius: 99px; background: var(--s-agreed); }
 .delta { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; }
 .delta span { font-weight: 400; color: var(--muted); }
 .delta--up { color: var(--s-agreed); } .delta--down { color: var(--s-rejected); }
@@ -71,7 +69,6 @@
 .hbar__fill.is-dim { background: #cdb8ff; }
 .hbar:hover .hbar__fill, .hbar:focus-visible .hbar__fill { filter: brightness(.88); }
 
-.spark { flex: none; }
 
 @media (max-width: 1000px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }

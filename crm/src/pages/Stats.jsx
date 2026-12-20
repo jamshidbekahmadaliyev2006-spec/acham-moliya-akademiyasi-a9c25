@@ -6,7 +6,6 @@ import { computeStats, PERIODS } from '../lib/stats.js'
 import Columns from '../components/charts/Columns.jsx'
 import Donut from '../components/charts/Donut.jsx'
 import HBars from '../components/charts/HBars.jsx'
-import Sparkline from '../components/charts/Sparkline.jsx'
 
 function Kpi({ label, value, hint, tone, children }) {
   return (
@@ -52,7 +51,6 @@ export default function Stats() {
   const tops = s ? s.hours.filter((h) => h.count === hMax && hMax > 0) : []
   const peak = tops.length === 1 ? tops[0] : null
   const statusParts = s?.byStatus.map((r) => ({ ...r, color: STATUS_COLOR[r.key] })) || []
-  const spark = s ? s.daily.slice(-14).map((d) => d.count) : []
 
   return (
     <>
@@ -78,13 +76,9 @@ export default function Stats() {
               label="Jami leadlar"
               value={s.total}
               hint={s.prevTotal !== null ? <Delta pct={s.deltaPct} label={`oldingi ${periodLabel}: ${s.prevTotal} ta`} /> : 'barcha vaqt'}
-            >
-              <Sparkline values={spark} />
-            </Kpi>
+            />
             <Kpi label="Bugun" value={s.today} hint="bugun kelgan arizalar" />
-            <Kpi label="Kelishildi" value={s.agreed} tone="good" hint={`${s.conversion}% konversiya`}>
-              <div className="meter" aria-hidden="true"><i style={{ width: `${s.conversion}%` }} /></div>
-            </Kpi>
+            <Kpi label="Kelishildi" value={s.agreed} tone="good" hint={`${s.conversion}% konversiya`} />
             <Kpi label="Hali tegilmagan" value={s.untouched} tone="info" hint="status: Yangi" />
             <Kpi label="Javob bermadi" value={s.noAnswer} tone="warn" hint="qayta qo‘ng‘iroq kerak" />
           </div>
