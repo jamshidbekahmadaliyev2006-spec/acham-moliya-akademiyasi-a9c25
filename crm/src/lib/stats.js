@@ -16,8 +16,26 @@ const countBy = (items, fn) => {
   }
   return m
 }
-const rows = (map, total, labelOf = (k) => k) =>
-  [...map.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ key: k, label: labelOf(k), count: n, pct: total ? Math.round((n / total) * 100) : 0 }))
+/** Foizlarni butun songa shunday yaxlitlaydiki, yig'indisi aniq 100 bo'ladi (eng katta qoldiq usuli). */
+export function percents(counts) {
+  const total = counts.reduce((a, b) => a + b, 0)
+  if (!total) return counts.map(() => 0)
+  const raw = counts.map((n) => (n / total) * 100)
+  const out = raw.map(Math.floor)
+  let left = 100 - out.reduce((a, b) => a + b, 0)
+  raw
+    .map((v, i) => [v - Math.floor(v), i])
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, left)
+    .forEach(([, i]) => out[i]++)
+  return out
+}
+
+const rows = (map, total, labelOf = (k) => k) => {
+  const sorted = [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+  const pcts = percents(sorted.map(([, n]) => n))
+  return sorted.map(([k, n], i) => ({ key: k, label: labelOf(k), count: n, pct: pcts[i] }))
+}
 
 export function computeStats(leads, periodKey, now = new Date()) {
   const period = PERIODS.find((p) => p.key === periodKey)
@@ -28,11 +46,22 @@ export function computeStats(leads, periodKey, now = new Date()) {
 
   const start = from || (items.length ? new Date(Math.min(...items.map((l) => +new Date(l.createdAt)))) : now)
   const byDay = countBy(items, (l) => dayKey(l.createdAt))
+  const latest = items.length ? new Date(Math.max(...items.map((l) => +new Date(l.createdAt)))) : now
+  const end = latest > now ? latest : now
   const daily = []
-  for (let d = new Date(start.getFullYear(), start.getMonth(), start.getDate()); d <= now; d.setDate(d.getDate() + 1)) {
+  for (let d = new Date(start.getFullYear(), start.getMonth(), start.getDate()); d <= end; d.setDate(d.getDate() + 1)) {
     const key = dayKey(d.toISOString())
     daily.push({ key, label: `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`, count: byDay.get(key) || 0 })
   }
+
+  // Oldingi shunday davr (taqqoslash uchun) va soatlar bo'yicha taqsimot
+  let prevTotal = null
+  if (period.days) {
+    const prevFrom = new Date(from.getFullYear(), from.getMonth(), from.getDate() - period.days)
+    prevTotal = leads.filter((l) => new Date(l.createdAt) >= prevFrom && new Date(l.createdAt) < from).length
+  }
+  const hours = Array.from({ length: 24 }, (_, h) => ({ key: h, label: `${String(h).padStart(2, '0')}:00`, count: 0 }))
+  for (const l of items) hours[new Date(l.createdAt).getHours()].count++
 
   const agreed = items.filter((l) => l.status === 'agreed').length
   const tariffLabel = Object.fromEntries(TARIFFS.map((t) => [t.key, t.label]))
@@ -41,10 +70,13 @@ export function computeStats(leads, periodKey, now = new Date()) {
     total,
     today: items.filter((l) => dayKey(l.createdAt) === today).length,
     agreed,
-    conversion: total ? Math.round((agreed / total) * 100) : 0,
+    conversion: total ? Math.round((agreed / total) * 1000) / 10 : 0,
     untouched: items.filter((l) => l.status === 'new').length,
     noAnswer: items.filter((l) => l.status === 'no_answer').length,
     daily,
+    hours,
+    prevTotal,
+    deltaPct: prevTotal ? Math.round(((total - prevTotal) / prevTotal) * 100) : null,
     byStatus: rows(countBy(items, (l) => l.status), total, (k) => statusLabel[k]),
     byTariff: rows(countBy(items, (l) => l.tariff || 'none'), total, (k) => tariffLabel[k] || 'Tanlanmagan'),
     bySource: rows(countBy(items, (l) => l.utm?.source || l.source || '—'), total),

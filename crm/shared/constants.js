@@ -20,3 +20,13 @@ export const TARIFF_KEYS = TARIFFS.map((t) => t.key)
 export const TARIFF_LABEL = Object.fromEntries(TARIFFS.map((t) => [t.key, t.label]))
 
 export const LIMITS = { name: 60, comment: 1000, source: 40, utm: 100 }
+
+// Status ranglari — butun ilovada (filtrlar, kartochkalar, diagrammalar, Excel) bir xil ma'noni beradi.
+export const STATUS_COLOR = {
+  new: '#2563eb',
+  called: '#0d9488',
+  no_answer: '#b45309',
+  negotiation: '#7c3aed',
+  agreed: '#16a34a',
+  rejected: '#dc2626',
+}
