@@ -22,3 +22,8 @@ npm run build    # dist/ papkasiga yig'adi
 
 ## Kontent
 Sahifa ataylab qisqa (Shanghai Trailer uslubi): sarlavha, forma, 3 afzallik, 3 raqam, 6 mavzu, bitta CTA. Matnlar `src/data.jsx` da. Narx ko'rsatilmaydi — menejer aytadi.
+
+
+## CRM
+
+Arizalarni qabul qiluvchi CRM shu repoda, `crm/` papkasida (alohida Netlify sayt). Batafsil: [crm/README.md](crm/README.md).

@@ -41,17 +41,40 @@ export const phoneValid = (v) => phoneDigits(v).length === 12
 /* ---------- Ariza yuborish ----------
    1) VITE_LEAD_ENDPOINT berilsa — shunga JSON POST (Apps Script, bot, webhook)
    2) bo'lmasa — Netlify Forms (netlify.com > Forms bo'limida ko'rinadi) */
-export async function submitLead({ name, phone, source, company }) {
-  const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
-  const payload = { name, phone, source, company }
-  if (endpoint) {
-    const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-    if (!r.ok) throw new Error('endpoint ' + r.status)
-    return
+/** Reklama manbasi: ?utm_source=...&utm_medium=...&utm_campaign=... (sessiya davomida saqlanadi) */
+function readUtm() {
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign']
+  try {
+    const q = new URLSearchParams(location.search)
+    if (keys.some((k) => q.get(k))) sessionStorage.setItem('utm', JSON.stringify(Object.fromEntries(keys.map((k) => [k, q.get(k) || '']))))
+    return JSON.parse(sessionStorage.getItem('utm') || '{}')
+  } catch {
+    return {}
   }
+}
+
+async function postNetlifyForm(payload) {
   const body = new URLSearchParams({ 'form-name': 'lead', ...payload }).toString()
   const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })
   if (!r.ok) throw new Error('netlify ' + r.status)
+}
+
+/**
+ * Ariza CRM'ga (VITE_LEAD_ENDPOINT) yuboriladi. CRM ishlamasa ariza yo'qolmasligi uchun
+ * Netlify Forms'ga zaxira sifatida yoziladi.
+ */
+export async function submitLead({ name, phone, source, company }) {
+  const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
+  const utm = readUtm()
+  const payload = { name, phone, source, company, lang: 'uz', ...utm }
+  if (!endpoint) return postNetlifyForm({ name, phone, source, company })
+  try {
+    const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    if (!r.ok) throw new Error('endpoint ' + r.status)
+  } catch (err) {
+    await postNetlifyForm({ name, phone, source: `${source || ''} (zaxira)`, company })
+    return
+  }
 }
 
 export const telegramFallback = (name, phone) =>
