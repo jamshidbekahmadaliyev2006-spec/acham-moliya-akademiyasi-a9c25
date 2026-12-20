@@ -2,7 +2,7 @@
 import http from 'node:http'
 
 process.env.CRM_STORE = 'memory'
-process.env.CRM_ADMIN_USER ||= 'admin'
+process.env.CRM_ADMIN_USER ||= '900000000'
 process.env.CRM_ADMIN_PASSWORD ||= 'demo-parol-123'
 process.env.CRM_JWT_SECRET ||= 'lokal-sinov-uchun-uzun-maxfiy-qator-0123456789'
 process.env.CRM_ALLOWED_ORIGINS ||= 'http://localhost:5173'
@@ -37,4 +37,4 @@ http
     if (setCookie) headers['set-cookie'] = setCookie
     res.writeHead(response.status, headers).end(Buffer.from(await response.arrayBuffer()))
   })
-  .listen(8787, () => console.log('CRM API: http://localhost:8787 (login: admin / demo-parol-123)'))
+  .listen(8787, () => console.log('CRM API: http://localhost:8787 (login: +998 90 000 00 00 / demo-parol-123)'))

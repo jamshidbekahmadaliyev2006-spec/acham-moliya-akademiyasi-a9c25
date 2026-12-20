@@ -1,6 +1,18 @@
 import { useState } from 'react'
-import { BarChart3, ClipboardList, Eye, EyeOff, Lock, PhoneCall, User, UsersRound, ArrowRight } from 'lucide-react'
+import { BarChart3, ClipboardList, Eye, EyeOff, Lock, PhoneCall, UsersRound, ArrowRight, Phone } from 'lucide-react'
 import { api } from '../lib/api.js'
+
+/** 9 raqamni "(91) 114-05-88" ko'rinishiga keltiradi; +998 alohida, o'chirilmaydigan belgi. */
+function maskPhone(raw) {
+  const d = raw.replace(/\D/g, '').replace(/^998(?=\d{9})/, '').slice(0, 9)
+  let out = ''
+  if (d.length) out += `(${d.slice(0, 2)}`
+  if (d.length >= 2) out += ') '
+  if (d.length > 2) out += d.slice(2, 5)
+  if (d.length > 5) out += `-${d.slice(5, 7)}`
+  if (d.length > 7) out += `-${d.slice(7, 9)}`
+  return out
+}
 
 const FEATURES = [
   { icon: ClipboardList, title: 'Arizalar', text: 'Sayt formasidan avtomat' },
@@ -21,7 +33,7 @@ export default function Login({ onLogin }) {
     setBusy(true)
     setError('')
     try {
-      onLogin((await api.login(username, password)).user)
+      onLogin((await api.login(username.replace(/\D/g, ''), password)).user)
     } catch (err) {
       setError(err.message)
       setPassword('')
@@ -63,10 +75,22 @@ export default function Login({ onLogin }) {
         <h2>Xush kelibsiz!</h2>
 
         <label className="gfield">
-          <span>Login</span>
+          <span>Telefon raqami</span>
           <div className="gfield__box">
-            <User size={18} />
-            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
+            <Phone size={18} />
+            <b className="gfield__prefix">+998</b>
+            <input
+              type="tel"
+              inputMode="numeric"
+              placeholder="(91) 114-05-88"
+              value={username}
+              onChange={(e) => setUsername(maskPhone(e.target.value))}
+              autoComplete="username"
+              autoFocus
+              required
+              pattern="\(\d{2}\) \d{3}-\d{2}-\d{2}"
+              title="Telefon raqamni to‘liq kiriting"
+            />
           </div>
         </label>
 

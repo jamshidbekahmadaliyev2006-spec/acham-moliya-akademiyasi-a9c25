@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 
 process.env.CRM_STORE = 'memory'
-process.env.CRM_ADMIN_USER = 'admin'
+process.env.CRM_ADMIN_USER = '911440588'
 process.env.CRM_ADMIN_PASSWORD = 'test-parol-123'
 process.env.CRM_JWT_SECRET = 'test-uchun-uzun-maxfiy-qator-0123456789abcdef'
 process.env.CRM_ALLOWED_ORIGINS = 'https://landing.example'
@@ -16,7 +16,7 @@ const call = (fn, path, { method = 'GET', body, headers = {}, ip = '1.1.1.1' } =
   fn(new Request(BASE + path, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers }), { ip })
 
 async function login(ip) {
-  const r = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'test-parol-123' }, headers: { 'x-requested-with': 'crm' }, ip })
+  const r = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '+998 (91) 144-05-88', password: 'test-parol-123' }, headers: { 'x-requested-with': 'crm' }, ip })
   assert.equal(r.status, 200)
   return r.headers.get('set-cookie').split(';')[0]
 }
@@ -25,17 +25,17 @@ const write = (cookie) => ({ cookie, 'x-requested-with': 'crm' })
 beforeEach(() => __resetMemoryStore())
 
 test('login: noto‘g‘ri parol 401, to‘g‘ri parol cookie beradi', async () => {
-  const bad = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'x' }, headers: { 'x-requested-with': 'crm' } })
+  const bad = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' } })
   assert.equal(bad.status, 401)
   const cookie = await login()
   assert.match(cookie, /^crm_session=/)
   const me = await call(auth, '/api/auth/me', { headers: { cookie } })
-  assert.equal((await me.json()).user, 'admin')
+  assert.equal((await me.json()).user, '911440588')
 })
 
 test('login: 5 xato urinishdan keyin 429', async () => {
   let last
-  for (let i = 0; i < 6; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: 'admin', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
+  for (let i = 0; i < 6; i++) last = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'x' }, headers: { 'x-requested-with': 'crm' }, ip: '9.9.9.9' })
   assert.equal(last.status, 429)
 })
 

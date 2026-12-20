@@ -58,18 +58,26 @@ export function sessionCookie(req, token, maxAge = SESSION_SECONDS) {
   return `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`
 }
 
+/** Login kaliti: telefon raqam bo'lsa oxirgi 9 raqam (+998 (91) 114-05-88 → 911440588), aks holda kichik harfli matn. */
+export function loginKey(raw) {
+  const text = String(raw || '').trim()
+  const digits = text.replace(/\D/g, '')
+  if (digits && /^[\d\s()+-]+$/.test(text) && (digits.length === 9 || (digits.length === 12 && digits.startsWith('998')))) return digits.slice(-9)
+  return text.toLowerCase()
+}
+
 /** Foydalanuvchilar: CRM_ADMIN_USER/PASSWORD + CRM_EXTRA_USERS="a:p;b:q" */
 export function configuredUsers() {
   const users = new Map()
   const admin = env('CRM_ADMIN_USER').trim()
   const adminPass = env('CRM_ADMIN_PASSWORD')
-  if (admin && adminPass) users.set(admin.toLowerCase(), { name: admin, password: adminPass })
+  if (admin && adminPass) users.set(loginKey(admin), { name: admin, password: adminPass })
   for (const pair of env('CRM_EXTRA_USERS').split(';')) {
     const i = pair.indexOf(':')
     if (i > 0) {
       const name = pair.slice(0, i).trim()
       const password = pair.slice(i + 1)
-      if (name && password) users.set(name.toLowerCase(), { name, password })
+      if (name && password) users.set(loginKey(name), { name, password })
     }
   }
   return users
@@ -79,7 +87,7 @@ const digest = (s) => createHash('sha256').update(String(s)).digest()
 
 /** Vaqt bo'yicha bir xil taqqoslash; foydalanuvchi topilmasa ham ish hajmi teng. */
 export function checkCredentials(username, password) {
-  const user = configuredUsers().get(String(username || '').trim().toLowerCase())
+  const user = configuredUsers().get(loginKey(username))
   const expected = digest(user ? user.password : '\u0000no-such-user')
   const ok = timingSafeEqual(digest(password), expected)
   return user && ok ? user.name : null
