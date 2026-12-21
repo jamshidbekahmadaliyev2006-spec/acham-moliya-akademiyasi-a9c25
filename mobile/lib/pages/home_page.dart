@@ -97,7 +97,12 @@ class _HomePageState extends State<HomePage> {
           appBar: AppBar(
             backgroundColor: Brand.navy,
             foregroundColor: Colors.white,
-            title: const Text('Aqcham CRM', style: TextStyle(fontWeight: FontWeight.w800)),
+            titleSpacing: 14,
+            title: const Row(children: [
+              Logo(size: 34),
+              SizedBox(width: 10),
+              Text('Aqcham CRM', style: TextStyle(fontWeight: FontWeight.w800)),
+            ]),
             actions: [
               IconButton(
                 tooltip: 'Eslatmalar',

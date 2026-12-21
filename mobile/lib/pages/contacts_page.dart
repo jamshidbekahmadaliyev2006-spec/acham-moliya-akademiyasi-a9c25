@@ -55,8 +55,11 @@ class ContactsPage extends StatelessWidget {
   Widget _row(BuildContext context, Lead l, ContactInfo info, DateTime now) {
     final rs = reminderState(l, now);
     return CardBox(
+      accent: statusOf(l.status).color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
+          Initials(l.name, statusOf(l.status).color),
+          const SizedBox(width: 10),
           Expanded(child: Text(l.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
           StatusChip(l.status),
         ]),

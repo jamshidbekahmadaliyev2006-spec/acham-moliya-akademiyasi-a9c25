@@ -19,7 +19,7 @@ const _serviceChannel = AndroidNotificationChannel('crm_service', 'Kuzatuv', des
 const _alertChannel = AndroidNotificationChannel('crm_alerts', 'Ariza va eslatmalar', description: 'Yangi arizalar va qo‘ng‘iroq eslatmalari', importance: Importance.max);
 
 Future<void> initNotifications() async {
-  await _plugin.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+  await _plugin.initialize(const InitializationSettings(android: AndroidInitializationSettings('@drawable/ic_stat')));
   final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
   await android?.createNotificationChannel(_serviceChannel);
   await android?.createNotificationChannel(_alertChannel);

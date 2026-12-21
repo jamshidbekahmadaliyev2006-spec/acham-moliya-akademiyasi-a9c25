@@ -101,8 +101,11 @@ class LeadCard extends StatelessWidget {
     final rs = reminderState(lead);
     final comments = lead.comments;
     return CardBox(
+      accent: statusOf(lead.status).color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Initials(lead.name, statusOf(lead.status).color),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(lead.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),

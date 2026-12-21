@@ -2,6 +2,7 @@ name: Android APK
 
 on:
   push:
+    branches: [feat/mobile-app]
     paths:
       - 'mobile/**'
       - '.github/workflows/build-apk.yml'
@@ -33,7 +34,7 @@ jobs:
       - name: Android loyihasini yaratish
         working-directory: mobile
         run: |
-          mkdir -p /tmp/keep && cp -r lib pubspec.yaml analysis_options.yaml /tmp/keep/
+          mkdir -p /tmp/keep && cp -r lib assets pubspec.yaml analysis_options.yaml /tmp/keep/
           flutter create --platforms=android --org uz.aqcham --project-name aqcham_crm .
           rm -rf lib test && cp -r /tmp/keep/lib ./lib && cp /tmp/keep/pubspec.yaml /tmp/keep/analysis_options.yaml .
           pip install --quiet pillow || true

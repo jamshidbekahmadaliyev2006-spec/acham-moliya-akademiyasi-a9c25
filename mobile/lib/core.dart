@@ -110,7 +110,7 @@ class Lead {
 
   String get phoneView {
     final m = RegExp(r'^\+998(\d{2})(\d{3})(\d{2})(\d{2})$').firstMatch(phone);
-    return m == null ? phone : '+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}';
+    return m == null ? phone : '+998 (${m[1]}) ${m[2]} ${m[3]} ${m[4]}';
   }
 }
 

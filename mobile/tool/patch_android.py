@@ -83,25 +83,28 @@ if 'desugar_jdk_libs' not in g:
     g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
 write(gp, g)
 
-# ---------- ikonka (Pillow bo'lsa) ----------
+# ---------- ikonka: assets/aqcham-logo.png dan (Pillow kerak) ----------
 try:
-    from PIL import Image, ImageDraw, ImageFont
-    sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
-    for name, px in sizes.items():
-        big = px * 4
-        img = Image.new('RGBA', (big, big), (20, 16, 43, 255))
-        d = ImageDraw.Draw(img)
-        d.ellipse((big * .14, big * .14, big * .86, big * .86), fill=(104, 0, 255, 255))
-        try:
-            font = ImageFont.truetype('DejaVuSans-Bold.ttf', int(big * .46))
-        except Exception:
-            font = ImageFont.load_default()
-        d.text((big / 2, big / 2), 'A', fill=(255, 191, 0, 255), font=font, anchor='mm')
-        img = img.resize((px, px), Image.LANCZOS)
-        out = os.path.join(APP, 'src', 'main', 'res', f'mipmap-{name}')
+    from PIL import Image
+    logo = Image.open(os.path.join(ROOT, 'assets', 'aqcham-logo.png')).convert('RGBA')
+    res = os.path.join(APP, 'src', 'main', 'res')
+    for name, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+        out = os.path.join(res, f'mipmap-{name}')
         os.makedirs(out, exist_ok=True)
-        img.save(os.path.join(out, 'ic_launcher.png'))
-except Exception as e:  # ikonka majburiy emas
+        logo.resize((px, px), Image.LANCZOS).save(os.path.join(out, 'ic_launcher.png'))
+    # Status-bar bildirishnoma ikonkasi: oq siluet (rangli bo'lsa Android oq dog' qilib ko'rsatadi)
+    sil = logo.resize((96, 96), Image.LANCZOS)
+    px_ = sil.load()
+    for y in range(96):
+        for x in range(96):
+            r, g, b, a = px_[x, y]
+            keep = a > 0 and not (r > 225 and g > 225 and b > 225)
+            px_[x, y] = (255, 255, 255, 255 if keep else 0)
+    d = os.path.join(res, 'drawable')
+    os.makedirs(d, exist_ok=True)
+    sil.save(os.path.join(d, 'ic_stat.png'))
+except Exception as e:
     print('ikonka yaratilmadi:', e)
+    sys.exit(1)
 
 print('android/ moslashtirildi')
