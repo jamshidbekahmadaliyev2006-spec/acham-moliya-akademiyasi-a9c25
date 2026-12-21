@@ -5,6 +5,7 @@ import { ToastProvider } from './components/Toast.jsx'
 import Layout from './components/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Leads from './pages/Leads.jsx'
+import Contacts from './pages/Contacts.jsx'
 import Stats from './pages/Stats.jsx'
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout user={user} onLogout={logout} />}>
             <Route index element={<Leads />} />
+            <Route path="aloqa" element={<Contacts />} />
             <Route path="statistika" element={<Stats />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

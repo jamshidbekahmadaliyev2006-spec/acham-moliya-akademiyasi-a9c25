@@ -114,3 +114,39 @@ test('soxta/muddati o‘tgan token qabul qilinmaydi', async () => {
   const r = await call(leads, '/api/leads', { headers: { cookie: 'crm_session=a.b.c' } })
   assert.equal(r.status, 401)
 })
+
+test('bir necha qo‘ng‘iroq: izohlar statussiz ham tarixda saqlanadi, eslatma qo‘yiladi va o‘chadi', async () => {
+  await call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali Valiyev', phone: '901234567' } })
+  const cookie = await login('6.6.6.6')
+  const get = async () => (await (await call(leads, '/api/leads', { headers: { cookie } })).json()).leads[0]
+  const patch = async (id, body, now) => call(leads, `/api/leads/${id}`, { method: 'PATCH', body, headers: write(cookie) })
+  const id = (await get()).id
+  const next = '2026-12-22T15:00:00.000Z'
+
+  // 1-qo'ng'iroq: javob bermadi + eslatma
+  let r = await (await patch(id, { status: 'no_answer', comment: 'Ertaga 20:00 da qo‘ng‘iroq qiling', nextContactAt: next })).json()
+  assert.equal(r.lead.nextContactAt, next)
+  assert.equal(r.lead.nextContactNote, 'Ertaga 20:00 da qo‘ng‘iroq qiling')
+  // 2-qo'ng'iroq: status o'sha-o'sha, faqat izoh — eslatma o'chiriladi
+  r = await (await patch(id, { comment: 'Yana narx so‘radi', nextContactAt: null })).json()
+  assert.equal(r.lead.status, 'no_answer')
+  assert.equal(r.lead.nextContactAt, undefined)
+  // 3-qo'ng'iroq: yana izoh
+  await patch(id, { status: 'negotiation', comment: 'Premiumni xohlayapti', nextContactAt: next })
+  const lead = await get()
+  const comments = lead.history.filter((h) => h.comment && h.by !== 'sayt')
+  assert.deepEqual(comments.map((h) => h.comment), ['Ertaga 20:00 da qo‘ng‘iroq qiling', 'Yana narx so‘radi', 'Premiumni xohlayapti'])
+  assert.ok(comments.every((h) => h.kind === 'contact'))
+  assert.equal(lead.nextContactAt, next)
+
+  // faqat eslatma qo'yish — 'reminder' yozuvi, "bog'langan" hisobiga kirmaydi
+  await patch(id, { nextContactAt: '2026-12-23T05:00:00.000Z' })
+  assert.equal((await get()).history.at(-1).kind, 'reminder')
+
+  // noto'g'ri vaqt rad etiladi
+  assert.equal((await patch(id, { nextContactAt: 'ertaga' })).status, 400)
+
+  // yakuniy status eslatmani o'chiradi
+  r = await (await patch(id, { status: 'agreed', comment: 'To‘lov qildi' })).json()
+  assert.equal(r.lead.nextContactAt, undefined)
+})

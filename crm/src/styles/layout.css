@@ -20,5 +20,7 @@
   .brand span, .nav__name { display: none; }
   .tabs { margin-left: 0; }
   .tab { padding: 8px 10px; }
+  .tab:not(.active) .tab__t { display: none; } /* telefonda faqat faol bo'lim nomi ko'rinadi, qolganlari ikonka */
+  .nav__user { gap: 2px; }
   .page__head h1 { font-size: 21px; }
 }

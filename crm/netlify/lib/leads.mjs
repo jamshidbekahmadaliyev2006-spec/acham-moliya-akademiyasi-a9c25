@@ -72,10 +72,27 @@ export async function listLeads() {
   return leads.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
 }
 
-/** patch: { status?, comment?, tariff? } */
+const FINAL_STATUSES = ['agreed', 'rejected']
+
+/**
+ * patch: { status?, comment?, tariff?, nextContactAt? }
+ * - status o'zgarmasdan ham faqat izoh yozish mumkin (har bir qo'ng'iroq natijasi tarixda alohida qoladi);
+ * - nextContactAt: ISO vaqt = keyingi aloqa eslatmasi, null = eslatmani o'chirish;
+ * - "Kelishildi"/"Rad etdi" bo'lsa eslatma o'z-o'zidan o'chadi.
+ * Tarix yozuvi: kind 'contact' (status/izoh) yoki 'reminder' (faqat eslatma qo'yildi) — "bog'langan vaqt" faqat 'contact' dan hisoblanadi.
+ */
 export async function updateLead(id, patch, by, now = new Date()) {
   if (patch.status !== undefined && !STATUS_KEYS.includes(patch.status)) return { error: 'Status noto‘g‘ri', code: 400 }
   if (patch.tariff !== undefined && patch.tariff !== null && !TARIFF_KEYS.includes(patch.tariff)) return { error: 'Tarif noto‘g‘ri', code: 400 }
+  let next // undefined = tegilmaydi, null = o'chirish, string = ISO
+  if (patch.nextContactAt !== undefined) {
+    if (patch.nextContactAt === null || patch.nextContactAt === '') next = null
+    else {
+      const d = new Date(patch.nextContactAt)
+      if (Number.isNaN(+d)) return { error: 'Keyingi aloqa vaqti noto‘g‘ri', code: 400 }
+      next = d.toISOString()
+    }
+  }
   const comment = patch.comment === undefined ? undefined : clip(patch.comment, LIMITS.comment)
   const at = now.toISOString()
   const store = await openStore('crm')
@@ -83,10 +100,23 @@ export async function updateLead(id, patch, by, now = new Date()) {
     const lead = doc.leads.find((l) => l.id === id)
     if (!lead) return { abort: true, error: 'Lid topilmadi', code: 404 }
     const from = lead.status
+    const prevNext = lead.nextContactAt || null
     if (patch.status !== undefined) lead.status = patch.status
     if (patch.tariff !== undefined) lead.tariff = patch.tariff
-    if (patch.status !== undefined || comment) {
-      lead.history.push({ at, by, from, to: lead.status, comment: comment || '' })
+
+    if (next !== undefined) {
+      lead.nextContactAt = next
+      lead.nextContactNote = next ? comment || (next === prevNext ? lead.nextContactNote || '' : '') : ''
+      if (!next) { delete lead.nextContactAt; delete lead.nextContactNote }
+    }
+    if (FINAL_STATUSES.includes(lead.status)) { delete lead.nextContactAt; delete lead.nextContactNote }
+    const scheduled = lead.nextContactAt && lead.nextContactAt !== prevNext ? lead.nextContactAt : null
+
+    const isContact = patch.status !== undefined || Boolean(comment)
+    if (isContact || scheduled) {
+      const entry = { at, by, from, to: lead.status, comment: comment || '', kind: isContact ? 'contact' : 'reminder' }
+      if (scheduled) entry.next = scheduled
+      lead.history.push(entry)
     }
     if (comment) lead.lastComment = { text: comment, at, by }
     lead.updatedAt = at

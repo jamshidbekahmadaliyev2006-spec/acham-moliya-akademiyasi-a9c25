@@ -1,24 +1,12 @@
 import { useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, RefreshCw } from 'lucide-react'
 import { STATUS_COLOR } from '../../shared/constants.js'
-import { useLeads } from '../hooks.js'
+import { useOutletContext } from 'react-router-dom'
+import Kpi from '../components/Kpi.jsx'
 import { computeStats, PERIODS } from '../lib/stats.js'
 import Columns from '../components/charts/Columns.jsx'
 import Donut from '../components/charts/Donut.jsx'
 import HBars from '../components/charts/HBars.jsx'
-
-function Kpi({ label, value, hint, tone, children }) {
-  return (
-    <div className={`kpi ${tone ? `kpi--${tone}` : ''}`}>
-      <div className="kpi__label">{label}</div>
-      <div className="kpi__row">
-        <div className="kpi__value">{value}</div>
-        {children}
-      </div>
-      {hint && <div className="kpi__hint">{hint}</div>}
-    </div>
-  )
-}
 
 function Delta({ pct, label }) {
   if (pct === null || pct === undefined) return <span>{label}</span>
@@ -42,7 +30,7 @@ const Card = ({ title, sub, children, className = '' }) => (
 )
 
 export default function Stats() {
-  const { leads, error, loading, refresh } = useLeads()
+  const { leads, error, loading, refresh } = useOutletContext()
   const [period, setPeriod] = useState('30')
   const s = useMemo(() => (leads ? computeStats(leads, period) : null), [leads, period])
   const periodLabel = PERIODS.find((p) => p.key === period).label

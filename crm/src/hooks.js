@@ -52,3 +52,13 @@ export function useLeads({ intervalMs = 5_000, onNew } = {}) {
 
   return { leads, setLeads, error, loading, refresh }
 }
+
+/** Joriy vaqt (ms), har `everyMs` da yangilanadi — hisoblagichlar va eslatmalar uchun. */
+export function useNow(everyMs = 15_000) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), everyMs)
+    return () => clearInterval(t)
+  }, [everyMs])
+  return now
+}

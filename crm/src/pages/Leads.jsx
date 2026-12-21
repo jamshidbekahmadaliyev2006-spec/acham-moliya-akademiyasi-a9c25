@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FileSpreadsheet, RefreshCw, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
-import { useLeads } from '../hooks.js'
+import { useOutletContext } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import { downloadExcel } from '../lib/excel.js'
 import LeadCard from '../components/LeadCard.jsx'
@@ -12,9 +12,7 @@ import { useToast } from '../components/Toast.jsx'
 
 export default function Leads() {
   const toast = useToast()
-  const { leads, setLeads, error, loading, refresh } = useLeads({
-    onNew: (fresh) => toast(fresh.length === 1 ? `Yangi ariza: ${fresh[0].name}` : `${fresh.length} ta yangi ariza keldi`),
-  })
+  const { leads, setLeads, error, loading, refresh, now } = useOutletContext()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
@@ -96,6 +94,7 @@ export default function Leads() {
           <LeadCard
             key={l.id}
             lead={l}
+            now={now}
             onStatus={() => setDialog({ type: 'status', lead: l })}
             onHistory={() => setDialog({ type: 'history', lead: l })}
             onDelete={() => setDialog({ type: 'delete', lead: l })}
