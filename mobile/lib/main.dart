@@ -24,9 +24,14 @@ class CrmApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Poppins',
         colorScheme: ColorScheme.fromSeed(seedColor: Brand.purple, surface: Colors.white),
         scaffoldBackgroundColor: Brand.bg,
-        navigationBarTheme: const NavigationBarThemeData(backgroundColor: Colors.white, indicatorColor: Brand.lav),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFEDE5FF),
+          labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(fontSize: 12, fontWeight: st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w400, color: st.contains(WidgetState.selected) ? Brand.purple : Brand.muted)),
+        ),
       ),
       home: const Gate(),
     );

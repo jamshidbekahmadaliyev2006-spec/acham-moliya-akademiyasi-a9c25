@@ -13,7 +13,7 @@ class Brand {
   static const gold = Color(0xFFFFBF00);
   static const bg = Color(0xFFF6F4FB);
   static const line = Color(0xFFE6E1F2);
-  static const text = Color(0xFF1C1733);
+  static const text = Color(0xFF17142B);
   static const muted = Color(0xFF7A7494);
   static const lav = Color(0xFFF0ECFA);
 }
@@ -64,7 +64,7 @@ class HistoryEntry {
 }
 
 class Lead {
-  final String id, name, phone, tariff, source, lang, status, lastComment, nextContactNote;
+  final String id, name, phone, tariff, source, campaign, lang, status, lastComment, nextContactNote;
   final DateTime createdAt;
   final int repeatCount;
   final List<HistoryEntry> history;
@@ -76,6 +76,7 @@ class Lead {
     required this.phone,
     required this.tariff,
     required this.source,
+    required this.campaign,
     required this.lang,
     required this.status,
     required this.lastComment,
@@ -92,6 +93,7 @@ class Lead {
         phone: _str(j['phone']),
         tariff: _str(j['tariff']),
         source: _str(j['source']),
+        campaign: j['utm'] is Map ? _str((j['utm'] as Map)['campaign']) : '',
         lang: _str(j['lang']),
         status: _str(j['status']).isEmpty ? 'new' : _str(j['status']),
         lastComment: _str(j['lastComment']),

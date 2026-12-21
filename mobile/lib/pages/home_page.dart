@@ -107,7 +107,7 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 tooltip: 'Eslatmalar',
                 onPressed: () => _openBell(alerts),
-                icon: Badge(isLabelVisible: hot > 0, label: Text('$hot'), child: const Icon(Icons.notifications_outlined)),
+                icon: Badge(isLabelVisible: hot > 0, label: Text('$hot'), child: const Icon(Icons.notifications_none)),
               ),
               PopupMenuButton<String>(
                 onSelected: (v) {
@@ -125,9 +125,9 @@ class _HomePageState extends State<HomePage> {
             selectedIndex: _tab,
             onDestinationSelected: (i) => setState(() => _tab = i),
             destinations: const [
-              NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'Leadlar'),
-              NavigationDestination(icon: Icon(Icons.phone_in_talk_outlined), selectedIcon: Icon(Icons.phone_in_talk), label: 'Aloqa'),
-              NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Statistika'),
+              NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people_outline, color: Brand.purple), label: 'Leadlar'),
+              NavigationDestination(icon: Icon(Icons.phone_outlined), selectedIcon: Icon(Icons.phone_outlined, color: Brand.purple), label: 'Aloqa'),
+              NavigationDestination(icon: Icon(Icons.bar_chart_rounded), selectedIcon: Icon(Icons.bar_chart_rounded, color: Brand.purple), label: 'Statistika'),
             ],
           ),
         );
