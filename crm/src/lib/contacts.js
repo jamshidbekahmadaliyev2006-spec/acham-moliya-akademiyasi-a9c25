@@ -11,17 +11,24 @@ export const contactsOf = (lead) => lead.history.filter((h) => h.by !== 'sayt' &
 /** Izohlar, eng yangisi birinchi. */
 export const commentsOf = (lead) => contactsOf(lead).filter((h) => h.comment).slice().reverse()
 
+/** Mijoz bilan haqiqatan gaplashilgan statuslar. "Yangi" va "Javob bermadi" — gaplashilmagan. */
+export const TALKED = ['called', 'negotiation', 'agreed', 'rejected']
+
+/**
+ * talkedAt — mijoz bilan BIRINCHI marta gaplashilgan paytda yozilgan izoh/status vaqti ("bog'langan vaqt").
+ * Javob bermagan urinishlar (noAnswer) bog'lanish hisoblanmaydi, faqat sanaladi.
+ */
 export function contactInfo(lead, now = Date.now()) {
   const list = contactsOf(lead)
-  const first = list[0]?.at || null
-  const last = list.at(-1)?.at || null
+  const talked = list.find((h) => TALKED.includes(h.to))
   const created = +new Date(lead.createdAt)
   return {
     count: list.length,
-    first,
-    last,
-    reactionMs: first ? Math.max(0, +new Date(first) - created) : null,
-    waitingMs: first ? null : Math.max(0, now - created),
+    last: list.at(-1)?.at || null,
+    noAnswer: list.filter((h) => h.to === 'no_answer').length,
+    talkedAt: talked?.at || null,
+    reactionMs: talked ? Math.max(0, +new Date(talked.at) - created) : null,
+    waitingMs: talked ? null : Math.max(0, now - created),
   }
 }
 

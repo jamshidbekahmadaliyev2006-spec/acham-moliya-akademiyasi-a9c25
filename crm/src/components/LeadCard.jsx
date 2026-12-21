@@ -48,14 +48,16 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onDelete }) {
         <dl className="times">
           <div><dt>Kelgan</dt><dd>{formatDateTime(lead.createdAt)}</dd></div>
           <div>
-            <dt>Bog‘langan</dt>
-            {info.first ? (
-              <dd>{formatDateTime(info.first)} <span className={`react react--${reactionTone(info.reactionMs)}`}>{formatDuration(info.reactionMs)} ichida</span></dd>
+            <dt>Gaplashilgan</dt>
+            {info.talkedAt ? (
+              <dd>{formatDateTime(info.talkedAt)} <span className={`react react--${reactionTone(info.reactionMs)}`}>{formatDuration(info.reactionMs)} ichida</span></dd>
             ) : (
-              <dd className="times__wait">Hali bog‘lanilmagan · {formatDuration(info.waitingMs)} kutmoqda</dd>
+              <dd className="times__wait">
+                Hali gaplashilmagan · {formatDuration(info.waitingMs)} kutmoqda
+                {info.noAnswer > 0 && <span className="muted"> · {info.noAnswer} marta javob bermadi</span>}
+              </dd>
             )}
           </div>
-          {info.count > 1 && <div><dt>Oxirgi aloqa</dt><dd>{formatDateTime(info.last)} · jami {info.count} ta</dd></div>}
         </dl>
         {rem && (
           <button type="button" className={`remind remind--${rem.kind}`} onClick={onStatus} title="Natijani yozish">
