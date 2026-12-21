@@ -1,15 +1,11 @@
-import { useState } from 'react'
-import { BellRing, Clock, Copy, Pencil, Phone, Trash2 } from 'lucide-react'
+import { BellRing, ChevronRight, Clock, Copy, MessageSquareText, Pencil, Phone, Trash2 } from 'lucide-react'
 import { STATUS_LABEL, TARIFF_LABEL } from '../../shared/constants.js'
 import { formatDateTime, formatPhoneView } from '../lib/format.js'
 import { commentsOf, contactInfo, formatDuration, formatWhen, reactionTone, reminderState, reminderText } from '../lib/contacts.js'
 import { useToast } from './Toast.jsx'
 
-const SHOWN = 2
-
-export default function LeadCard({ lead, now, onStatus, onHistory, onDelete }) {
+export default function LeadCard({ lead, now, onStatus, onHistory, onComments, onDelete }) {
   const toast = useToast()
-  const [all, setAll] = useState(false)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(lead.phone)
@@ -22,7 +18,6 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onDelete }) {
   const src = lead.utm?.source || lead.source
   const info = contactInfo(lead, now)
   const comments = commentsOf(lead)
-  const shown = all ? comments : comments.slice(0, SHOWN)
   const rem = reminderState(lead, now)
 
   return (
@@ -67,34 +62,24 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onDelete }) {
         )}
       </div>
       <div className="lead__side">
-        <div className="note">
-          <div className="note__label">Izohlar {comments.length > 0 && `(${comments.length})`}</div>
-          {comments.length ? (
-            <ol className="notes">
-              {shown.map((h, i) => (
-                <li key={h.at + i}>
-                  <p>{h.comment}</p>
-                  <div className="note__time">
-                    {formatDateTime(h.at)}
-                    {h.from !== h.to && <> · {STATUS_LABEL[h.from]} → {STATUS_LABEL[h.to]}</>}
-                    {h.from === h.to && <> · {STATUS_LABEL[h.to]}</>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="note__empty">{lead.status === 'new' ? 'Hali bog‘lanilmagan.' : 'Izoh yo‘q.'}</p>
-          )}
-          {comments.length > SHOWN && (
-            <button type="button" className="link note__more" onClick={() => setAll((v) => !v)}>
-              {all ? 'Yashirish' : `Hammasini ko‘rish (${comments.length})`}
-            </button>
-          )}
-        </div>
+        {comments.length ? (
+          <button type="button" className="note note--btn" onClick={onComments}>
+            <span className="note__head">
+              <span className="note__label"><MessageSquareText size={14} /> Izohlar ({comments.length})</span>
+              <span className="note__go">Hammasi <ChevronRight size={14} /></span>
+            </span>
+            <span className="note__text">{comments[0].comment}</span>
+            <span className="note__time">{formatDateTime(comments[0].at)}</span>
+          </button>
+        ) : (
+          <div className="note">
+            <span className="note__label"><MessageSquareText size={14} /> Izoh yo‘q</span>
+          </div>
+        )}
         <div className="lead__actions">
-          <button className="btn btn--ghost" onClick={onHistory}><Clock size={15} /> Tarix ({lead.history.length})</button>
           <button className="btn btn--primary" onClick={onStatus}><Pencil size={15} /> Natija / status</button>
-          <button className="btn btn--danger-ghost" onClick={onDelete} aria-label="O‘chirish"><Trash2 size={16} /></button>
+          <button className="icon-btn icon-btn--box" onClick={onHistory} aria-label="Tarix" title="Tarix"><Clock size={18} /></button>
+          <button className="icon-btn icon-btn--box icon-btn--danger" onClick={onDelete} aria-label="O‘chirish" title="O‘chirish"><Trash2 size={18} /></button>
         </div>
       </div>
     </article>

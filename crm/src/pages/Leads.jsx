@@ -7,6 +7,7 @@ import { downloadExcel } from '../lib/excel.js'
 import LeadCard from '../components/LeadCard.jsx'
 import StatusModal from '../components/StatusModal.jsx'
 import HistoryModal from '../components/HistoryModal.jsx'
+import CommentsModal from '../components/CommentsModal.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
 import { useToast } from '../components/Toast.jsx'
 
@@ -97,6 +98,7 @@ export default function Leads() {
             now={now}
             onStatus={() => setDialog({ type: 'status', lead: l })}
             onHistory={() => setDialog({ type: 'history', lead: l })}
+            onComments={() => setDialog({ type: 'comments', lead: l })}
             onDelete={() => setDialog({ type: 'delete', lead: l })}
           />
         ))}
@@ -106,6 +108,7 @@ export default function Leads() {
         <StatusModal lead={dialog.lead} onClose={close} onSaved={(l) => { replaceLead(l); toast('Saqlandi') }} onError={(m) => toast(m, 'err')} />
       )}
       {dialog?.type === 'history' && <HistoryModal lead={dialog.lead} onClose={close} />}
+      {dialog?.type === 'comments' && <CommentsModal lead={leads.find((x) => x.id === dialog.lead.id) || dialog.lead} onClose={close} onAdd={() => setDialog({ type: 'status', lead: dialog.lead })} />}
       {dialog?.type === 'delete' && (
         <ConfirmModal
           title="Lidni o‘chirish"

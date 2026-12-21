@@ -59,9 +59,7 @@ function Row({ lead, info, rem, now, onResult, onHistory }) {
       <div className="crow__next">
         {rem ? (
           <span className={`remind remind--${rem.kind} remind--sm`}><BellRing size={13} /> {formatWhen(lead.nextContactAt)} · {reminderText(lead, now)}</span>
-        ) : (
-          <span className="muted">—</span>
-        )}
+        ) : null}
       </div>
 
       <div className="crow__act">
