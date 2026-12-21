@@ -77,7 +77,7 @@ export function reminderText(lead, now = Date.now()) {
   if (!st) return ''
   const abs = Math.abs(st.diff)
   if (st.kind === 'overdue') return `${formatDuration(abs)} kechikdi`
-  return `${formatDuration(abs)}dan keyin`
+  return `${formatDuration(abs)} qoldi`
 }
 
 // ---- datetime-local <-> ISO ----

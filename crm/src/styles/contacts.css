@@ -39,7 +39,7 @@
 .when { display: flex; gap: 6px; align-items: center; }
 .when input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
 .when input:focus { outline: 2px solid var(--purple); border-color: transparent; }
-.field__ok { margin-top: 10px; font-size: 13px; color: #15803d; background: #ecf8f0; padding: 8px 12px; border-radius: 10px; font-weight: 400; }
+.field__ok { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 13px; color: var(--purple); background: var(--lav); padding: 5px 12px; border-radius: 99px; font-weight: 500; }
 .field__err { font-size: 13px; color: #b91c1c; font-weight: 500; }
 .timeline__next { margin: 4px 0 0; font-size: 13px; color: var(--purple); font-weight: 500; }
 
@@ -52,21 +52,20 @@
 .bell__panel { position: absolute; right: 0; top: calc(100% + 10px); width: 400px; max-width: calc(100vw - 16px); max-height: min(78vh, 640px); overflow: auto; background: #fff; color: var(--text); border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(20,16,43,.35); padding: 6px 14px 14px; z-index: 60; }
 .bell__panel h4 { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .bell__panel h4 span { padding: 1px 8px; border-radius: 99px; background: var(--lav); color: var(--purple); font-size: 11px; }
-.bell__empty { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.bell__empty { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 22px 0 18px; font-size: 15px; font-weight: 600; color: var(--s-agreed); }
 .bitem { --c: var(--purple); padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--line); border-left: 5px solid var(--c); background: #fff; }
 .bitem--soon { --c: #b45309; background: #fff7e6; }
 .bitem--overdue { --c: #dc2626; background: #fef2f2; }
 .bitem--new { --c: var(--s-new); }
 .bitem__title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; }
-.bitem__when { flex: none; font-size: 12px; font-weight: 600; color: var(--c); }
-.bitem__msg { margin: 4px 0 0; font-size: 13px; }
-.bitem__msg a { color: var(--s-new); font-weight: 600; text-decoration: none; }
+.bitem__when { flex: none; text-align: right; font-size: 12px; font-weight: 600; color: var(--c); }
+.bitem__phone { display: inline-block; margin-top: 2px; font-size: 14px; color: var(--s-new); font-weight: 600; text-decoration: none; }
 .bitem__note { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
 .bitem__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bitem__actions .btn { padding: 6px 10px; font-size: 13px; min-height: 0; height: 34px; gap: 5px; }
 .btn--call { background: var(--s-agreed); color: #fff; text-decoration: none; }
 .bell__more { margin: 2px 0 0; font-size: 13px; }
-.bell__perm { width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1.5px dashed var(--purple); background: var(--lav); color: var(--purple); font-size: 13px; font-weight: 600; }
+.bell__perm { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 9px 12px; border-radius: 10px; border: 0; background: var(--lav); color: var(--purple); font-size: 13px; font-weight: 600; }
 .bell__perm:disabled { border-color: var(--line); color: var(--muted); background: #faf9fd; }
 
 /* ---- Aloqa jurnali: oddiy qatorlar ---- */

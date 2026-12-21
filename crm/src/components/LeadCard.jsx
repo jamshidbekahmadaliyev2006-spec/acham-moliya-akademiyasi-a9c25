@@ -62,7 +62,7 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onDelete }) {
         {rem && (
           <button type="button" className={`remind remind--${rem.kind}`} onClick={onStatus} title="Natijani yozish">
             <BellRing size={15} />
-            <span><b>{formatWhen(lead.nextContactAt)}</b> da bog‘lanish kerak · {reminderText(lead, now)}</span>
+            <span><b>{formatWhen(lead.nextContactAt)}</b> · {reminderText(lead, now)}</span>
           </button>
         )}
       </div>

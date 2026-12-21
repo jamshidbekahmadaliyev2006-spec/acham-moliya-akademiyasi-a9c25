@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarClock, X } from 'lucide-react'
+import { BellRing, CalendarClock, X } from 'lucide-react'
 import { STATUSES, TARIFFS } from '../../shared/constants.js'
 import { api } from '../lib/api.js'
 import { formatWhen, fromLocalInput, parseWhen, REMIND_BEFORE_MS, toLocalInput } from '../lib/contacts.js'
@@ -77,13 +77,13 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
         ))}
       </div>
       <label className="field">
-        Izoh <span className="field__hint">mijoz nima dedi — har bir qo‘ng‘iroq alohida saqlanadi</span>
-        <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => onComment(e.target.value)} placeholder="Masalan: Ertaga 20:00 da qo‘ng‘iroq qiling dedi" />
+        Izoh
+        <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => onComment(e.target.value)} />
       </label>
 
       {!final && (
         <div className="field">
-          <span><CalendarClock size={14} className="ic" /> Keyingi aloqa vaqti <span className="field__hint">tizim 10 daqiqa oldin eslatadi</span></span>
+          <span><CalendarClock size={14} className="ic" /> Keyingi aloqa</span>
           <div className="quick">
             {quick.map((o) => (
               <button type="button" key={o.label} className={`quick__btn ${next === toLocalInput(o.date.toISOString()) ? 'is-active' : ''}`} onClick={() => pickNext(toLocalInput(o.date.toISOString()))}>{o.label}</button>
@@ -93,16 +93,10 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
             <input type="datetime-local" value={next} onChange={(e) => pickNext(e.target.value)} />
             {next && <button type="button" className="icon-btn" onClick={() => pickNext('')} aria-label="Eslatmani olib tashlash"><X size={16} /></button>}
           </div>
-          {past && <div className="field__err">Bu vaqt o‘tib ketgan — kelajakdagi vaqtni tanlang.</div>}
-          {next && !past && (
-            <div className="field__ok">
-              {auto && 'Izohdan aniqlandi: '}
-              <b>{formatWhen(fromLocalInput(next))}</b> — shu vaqtdan 10 daqiqa oldin qo‘ng‘iroqcha orqali eslatiladi.
-            </div>
-          )}
+          {past && <div className="field__err">Vaqt o‘tib ketgan</div>}
+          {next && !past && <div className="field__ok"><BellRing size={14} className="ic" /> <b>{formatWhen(fromLocalInput(next))}</b></div>}
         </div>
       )}
-      {final && <div className="field__ok">Yakuniy status — eslatma avtomatik o‘chiriladi.</div>}
 
       <label className="field">
         Tarif

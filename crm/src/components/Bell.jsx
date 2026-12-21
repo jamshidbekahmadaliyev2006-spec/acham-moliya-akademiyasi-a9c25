@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Bell as BellIcon, BellRing, Check, Phone, PencilLine, UserPlus } from 'lucide-react'
+import { Bell as BellIcon, BellRing, Check, Phone, PencilLine } from 'lucide-react'
 import { askNotifyPermission, canNotify, notifyPermission } from '../lib/alerts.js'
 import { formatDuration, formatWhen, reminderState, reminderText } from '../lib/contacts.js'
 import { formatPhoneView } from '../lib/format.js'
@@ -46,51 +46,51 @@ export default function Bell({ leads, now, onResult, onDone, onOpenLeads }) {
 
       {open && (
         <div className="bell__panel" role="dialog" aria-label="Bildirishnomalar">
-          <section>
-            <h4>Eslatmalar {reminders.length > 0 && <span>{reminders.length}</span>}</h4>
-            {reminders.length === 0 && <p className="bell__empty">Yaqin 24 soatda rejalashtirilgan aloqa yo‘q.</p>}
-            {reminders.map(({ lead, st }) => (
-              <div key={lead.id} className={`bitem bitem--${st.kind}`}>
-                <div className="bitem__title">
-                  <b>{lead.name}</b>
-                  <span className="bitem__when">{reminderText(lead, now)}</span>
-                </div>
-                <p className="bitem__msg">
-                  Siz shu raqamga <b>{formatWhen(lead.nextContactAt)}</b> da bog‘lanishingiz kerak: <a href={`tel:${lead.phone}`}>{formatPhoneView(lead.phone)}</a>
-                </p>
-                {lead.nextContactNote && <p className="bitem__note">“{lead.nextContactNote}”</p>}
-                <div className="bitem__actions">
-                  <a className="btn btn--call" href={`tel:${lead.phone}`}><Phone size={14} /> Qo‘ng‘iroq</a>
-                  <button className="btn btn--ghost" onClick={() => { setOpen(false); onResult(lead) }}><PencilLine size={14} /> Natija</button>
-                  <button className="btn btn--ghost" onClick={() => onDone(lead)} title="Eslatmani yopish"><Check size={14} /> Bajarildi</button>
-                </div>
-              </div>
-            ))}
-          </section>
+          {reminders.length === 0 && fresh.length === 0 && <p className="bell__empty"><Check size={18} /> Hammasi joyida</p>}
 
-          <section>
-            <h4>Yangi arizalar {fresh.length > 0 && <span>{fresh.length}</span>}</h4>
-            {fresh.length === 0 && <p className="bell__empty">Tegilmagan ariza yo‘q — hammasi ko‘rib chiqilgan.</p>}
-            {fresh.slice(0, NEW_SHOWN).map((l) => (
-              <div key={l.id} className="bitem bitem--new">
-                <div className="bitem__title">
-                  <b><UserPlus size={13} className="ic" /> {l.name}</b>
-                  <span className="bitem__when">{formatDuration(now - +new Date(l.createdAt))} oldin</span>
+          {reminders.length > 0 && (
+            <section>
+              <h4>Eslatmalar</h4>
+              {reminders.map(({ lead, st }) => (
+                <div key={lead.id} className={`bitem bitem--${st.kind}`}>
+                  <div className="bitem__title">
+                    <b>{lead.name}</b>
+                    <span className="bitem__when">{formatWhen(lead.nextContactAt)} · {reminderText(lead, now)}</span>
+                  </div>
+                  <a className="bitem__phone" href={`tel:${lead.phone}`}>{formatPhoneView(lead.phone)}</a>
+                  {lead.nextContactNote && <p className="bitem__note">{lead.nextContactNote}</p>}
+                  <div className="bitem__actions">
+                    <a className="btn btn--call" href={`tel:${lead.phone}`}><Phone size={14} /> Qo‘ng‘iroq</a>
+                    <button className="btn btn--ghost" onClick={() => { setOpen(false); onResult(lead) }}><PencilLine size={14} /> Natija</button>
+                    <button className="btn btn--ghost" onClick={() => onDone(lead)} aria-label="Bajarildi" title="Bajarildi"><Check size={14} /></button>
+                  </div>
                 </div>
-                <p className="bitem__msg"><a href={`tel:${l.phone}`}>{formatPhoneView(l.phone)}</a></p>
-                <div className="bitem__actions">
-                  <a className="btn btn--call" href={`tel:${l.phone}`}><Phone size={14} /> Qo‘ng‘iroq</a>
-                  <button className="btn btn--ghost" onClick={() => { setOpen(false); onResult(l) }}><PencilLine size={14} /> Natija</button>
-                </div>
-              </div>
-            ))}
-            {fresh.length > NEW_SHOWN && <button className="link bell__more" onClick={() => { setOpen(false); onOpenLeads() }}>Yana {fresh.length - NEW_SHOWN} ta — Leadlarga o‘tish</button>}
-          </section>
+              ))}
+            </section>
+          )}
 
-          {canNotify() && perm !== 'granted' && perm !== 'unsupported' && (
-            <button className="bell__perm" disabled={perm === 'denied'} onClick={async () => setPerm(await askNotifyPermission())}>
-              {perm === 'denied' ? 'Brauzer bildirishnomalari bloklangan (brauzer sozlamasidan yoqing)' : 'Brauzer bildirishnomalarini yoqish — boshqa oynada ham eslatadi'}
-            </button>
+          {fresh.length > 0 && (
+            <section>
+              <h4>Yangi arizalar <span>{fresh.length}</span></h4>
+              {fresh.slice(0, NEW_SHOWN).map((l) => (
+                <div key={l.id} className="bitem bitem--new">
+                  <div className="bitem__title">
+                    <b>{l.name}</b>
+                    <span className="bitem__when">{formatDuration(now - +new Date(l.createdAt))} oldin</span>
+                  </div>
+                  <a className="bitem__phone" href={`tel:${l.phone}`}>{formatPhoneView(l.phone)}</a>
+                  <div className="bitem__actions">
+                    <a className="btn btn--call" href={`tel:${l.phone}`}><Phone size={14} /> Qo‘ng‘iroq</a>
+                    <button className="btn btn--ghost" onClick={() => { setOpen(false); onResult(l) }}><PencilLine size={14} /> Natija</button>
+                  </div>
+                </div>
+              ))}
+              {fresh.length > NEW_SHOWN && <button className="link bell__more" onClick={() => { setOpen(false); onOpenLeads() }}>Yana {fresh.length - NEW_SHOWN} ta</button>}
+            </section>
+          )}
+
+          {canNotify() && perm === 'default' && (
+            <button className="bell__perm" onClick={async () => setPerm(await askNotifyPermission())}><BellRing size={14} /> Bildirishnomani yoqish</button>
           )}
         </div>
       )}

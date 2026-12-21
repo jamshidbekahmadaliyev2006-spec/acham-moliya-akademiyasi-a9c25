@@ -32,10 +32,10 @@ export default function Layout({ user, onLogout }) {
       const key = `${l.id}|${l.nextContactAt}`
       if (wasFired(key)) continue
       markFired(key)
-      const msg = `Siz shu raqamga ${formatWhen(l.nextContactAt)} da bog‘lanishingiz kerak: ${l.name}, ${formatPhoneView(l.phone)}`
-      toast(`⏰ ${msg}`, 'warn', 15000)
+      const msg = `${l.name} · ${formatPhoneView(l.phone)}`
+      toast(`⏰ ${formatWhen(l.nextContactAt)} — qo‘ng‘iroq qiling: ${msg}`, 'warn', 15000)
       beep()
-      systemNotify('Aloqa vaqti yaqin', msg, key)
+      systemNotify(`${formatWhen(l.nextContactAt)} — qo‘ng‘iroq qiling`, msg, key)
     }
   }, [leads, now, toast])
 

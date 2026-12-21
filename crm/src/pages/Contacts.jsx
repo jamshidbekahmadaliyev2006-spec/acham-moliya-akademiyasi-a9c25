@@ -60,7 +60,7 @@ function Row({ lead, info, rem, now, onResult, onHistory }) {
         {rem ? (
           <span className={`remind remind--${rem.kind} remind--sm`}><BellRing size={13} /> {formatWhen(lead.nextContactAt)} · {reminderText(lead, now)}</span>
         ) : (
-          <span className="muted">Keyingi aloqa qo‘yilmagan</span>
+          <span className="muted">—</span>
         )}
       </div>
 
@@ -116,9 +116,9 @@ export default function Contacts() {
       {leads && (
         <>
           <div className="kpis kpis--3">
-            <Kpi label="Gaplashilgan" value={k.talked} tone="good" hint={k.avg === null ? 'hali hech kim bilan' : `o‘rtacha javob tezligi: ${formatDuration(k.avg)}`} />
-            <Kpi label="Gaplashilmagan" value={k.waiting} tone={k.waiting ? 'warn' : 'good'} hint={k.longest === null ? 'hammasi bilan gaplashilgan' : `eng uzoq kutgan: ${formatDuration(k.longest)}`} />
-            <Kpi label="Kechikkan eslatma" value={k.overdue} tone={k.overdue ? 'bad' : 'good'} hint={k.overdue ? 'aloqa vaqti o‘tib ketgan' : 'kechikish yo‘q'} />
+            <Kpi label="Gaplashilgan" value={k.talked} tone="good" hint={k.avg === null ? '' : `o‘rtacha ${formatDuration(k.avg)}`} />
+            <Kpi label="Gaplashilmagan" value={k.waiting} tone={k.waiting ? 'warn' : 'good'} hint={k.longest === null ? '' : `eng uzog‘i ${formatDuration(k.longest)}`} />
+            <Kpi label="Kechikkan" value={k.overdue} tone={k.overdue ? 'bad' : 'good'} hint="" />
           </div>
 
           <div className="seg seg--wide" role="tablist" aria-label="Filtr">
