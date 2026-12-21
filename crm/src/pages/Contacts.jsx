@@ -1,19 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { BellRing, Check, Clock, PencilLine, Phone, PhoneMissed, RefreshCw } from 'lucide-react'
+import { BellRing, Check, Clock, PencilLine, Phone, PhoneMissed } from 'lucide-react'
 import { contactInfo, formatDuration, formatWhen, reactionTone, reminderState, reminderText } from '../lib/contacts.js'
 import { formatPhoneView, formatShort } from '../lib/format.js'
 import Kpi from '../components/Kpi.jsx'
 import StatusModal from '../components/StatusModal.jsx'
 import HistoryModal from '../components/HistoryModal.jsx'
 import { useToast } from '../components/Toast.jsx'
-
-const FILTERS = [
-  { key: 'all', label: 'Hammasi', test: () => true },
-  { key: 'waiting', label: 'Gaplashilmagan', test: (r) => !r.info.talkedAt },
-  { key: 'talked', label: 'Gaplashilgan', test: (r) => r.info.talkedAt },
-  { key: 'planned', label: 'Rejalashtirilgan', test: (r) => r.rem },
-]
 
 function Point({ label, at, tone }) {
   const t = formatShort(at)
@@ -74,8 +67,7 @@ function Row({ lead, info, rem, now, onResult, onHistory }) {
 /** Aloqa jurnali: kelgan vaqt → gaplashilgan vaqt, javob tezligi, keyingi aloqa. */
 export default function Contacts() {
   const toast = useToast()
-  const { leads, setLeads, error, loading, refresh, now } = useOutletContext()
-  const [filter, setFilter] = useState('all')
+  const { leads, setLeads, error, now } = useOutletContext()
   const [dialog, setDialog] = useState(null)
 
   const rows = useMemo(() => (leads || []).map((lead) => ({ lead, info: contactInfo(lead, now), rem: reminderState(lead, now) })), [leads, now])
@@ -92,20 +84,13 @@ export default function Contacts() {
     }
   }, [rows])
 
-  const active = FILTERS.find((f) => f.key === filter)
-  const visible = useMemo(() => {
-    const list = rows.filter(active.test)
-    return filter === 'planned' ? list.sort((a, b) => +new Date(a.lead.nextContactAt) - +new Date(b.lead.nextContactAt)) : list
-  }, [rows, active, filter])
+  const visible = rows
   const replace = (lead) => setLeads((all) => all.map((l) => (l.id === lead.id ? lead : l)))
 
   return (
     <>
       <div className="page__head">
         <h1>Aloqa jurnali</h1>
-        <div className="page__tools">
-          <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
-        </div>
       </div>
 
       {error && <div className="alert">{error}</div>}
@@ -117,14 +102,6 @@ export default function Contacts() {
             <Kpi label="Gaplashilgan" value={k.talked} tone="good" hint={k.avg === null ? '' : `o‘rtacha ${formatDuration(k.avg)}`} />
             <Kpi label="Gaplashilmagan" value={k.waiting} tone={k.waiting ? 'warn' : 'good'} hint={k.longest === null ? '' : `eng uzog‘i ${formatDuration(k.longest)}`} />
             <Kpi label="Kechikkan" value={k.overdue} tone={k.overdue ? 'bad' : 'good'} hint="" />
-          </div>
-
-          <div className="seg seg--wide" role="tablist" aria-label="Filtr">
-            {FILTERS.map((f) => (
-              <button key={f.key} role="tab" aria-selected={filter === f.key} className={filter === f.key ? 'is-active' : ''} onClick={() => setFilter(f.key)}>
-                {f.label} <b>{rows.filter(f.test).length}</b>
-              </button>
-            ))}
           </div>
 
           <p className="legend">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, RefreshCw } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { STATUS_COLOR } from '../../shared/constants.js'
 import { useOutletContext } from 'react-router-dom'
 import Kpi from '../components/Kpi.jsx'
@@ -30,7 +30,7 @@ const Card = ({ title, sub, children, className = '' }) => (
 )
 
 export default function Stats() {
-  const { leads, error, loading, refresh } = useOutletContext()
+  const { leads, error } = useOutletContext()
   const [period, setPeriod] = useState('30')
   const s = useMemo(() => (leads ? computeStats(leads, period) : null), [leads, period])
   const periodLabel = PERIODS.find((p) => p.key === period).label
@@ -50,7 +50,6 @@ export default function Stats() {
               <button key={p.key} role="tab" aria-selected={period === p.key} className={period === p.key ? 'is-active' : ''} onClick={() => setPeriod(p.key)}>{p.label}</button>
             ))}
           </div>
-          <button className="btn btn--ghost" onClick={() => refresh()} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
         </div>
       </div>
 

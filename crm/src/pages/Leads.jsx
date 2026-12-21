@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, RefreshCw, Search } from 'lucide-react'
+import { FileSpreadsheet, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
 import { useOutletContext } from 'react-router-dom'
 import { api } from '../lib/api.js'
@@ -13,7 +13,7 @@ import { useToast } from '../components/Toast.jsx'
 
 export default function Leads() {
   const toast = useToast()
-  const { leads, setLeads, error, loading, refresh, now } = useOutletContext()
+  const { leads, setLeads, error, refresh, now } = useOutletContext()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
@@ -62,7 +62,6 @@ export default function Leads() {
       <div className="page__head">
         <h1>Leadlar <span className="muted">({counts.all})</span></h1>
         <div className="page__tools">
-          <button className="btn btn--ghost" onClick={refresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} /> Yangilash</button>
           <button className="btn btn--ghost" onClick={() => downloadExcel(visible).catch(() => toast('Excel yaratib bo‘lmadi', 'err'))} disabled={!visible.length}><FileSpreadsheet size={15} /> Excel</button>
         </div>
       </div>
