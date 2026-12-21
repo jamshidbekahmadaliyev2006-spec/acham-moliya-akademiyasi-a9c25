@@ -1,5 +1,5 @@
 // /api/auth/login | /api/auth/logout | /api/auth/me
-import { checkCredentials, signSession, sessionCookie, getSession } from '../lib/auth.mjs'
+import { checkCredentials, signSession, sessionCookie, getSession, DEVICE_SECONDS } from '../lib/auth.mjs'
 import { json, fail, readJson } from '../lib/http.mjs'
 
 // Vaqt bilan bloklash yo'q. Har bir xato urinishdan keyin qisqa kutish parolni tez-tez sinab ko'rishni sekinlashtiradi.
@@ -26,6 +26,10 @@ export default async function handler(req, context) {
     if (!user) {
       await sleep(FAIL_DELAY_MS)
       return fail(401, 'Login yoki parol noto‘g‘ri')
+    }
+    if (body.device === true) {
+      // Mobil ilova: cookie o'rniga 90 kunlik token (ilova uni xavfsiz xotirada saqlaydi).
+      return json({ user, token: signSession(user, Date.now(), DEVICE_SECONDS) })
     }
     return json({ user }, 200, { 'set-cookie': sessionCookie(req, signSession(user)) })
   }

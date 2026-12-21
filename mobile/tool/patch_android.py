@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""`flutter create` yaratgan android/ papkasini shu ilovaga moslaydi:
+ruxsatlar, nom, fon xizmati, release imzosi, desugaring, ikonka.
+Ishlatish: python3 tool/patch_android.py   (mobile/ papkasidan)"""
+import os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+APP = os.path.join(ROOT, 'android', 'app')
+
+
+def read(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def write(p, s):
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(s)
+
+
+# ---------- AndroidManifest.xml ----------
+mp = os.path.join(APP, 'src', 'main', 'AndroidManifest.xml')
+m = read(mp)
+if 'xmlns:tools' not in m:
+    m = m.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+perms = [
+    'android.permission.INTERNET',
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.FOREGROUND_SERVICE',
+    'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.WAKE_LOCK',
+]
+add = ''.join(f'    <uses-permission android:name="{p}"/>\n' for p in perms if p not in m)
+m = re.sub(r'(<manifest[^>]*>\s*\n)', lambda x: x.group(1) + add, m, count=1)
+m = re.sub(r'android:label="[^"]*"', 'android:label="Aqcham CRM"', m, count=1)
+service = (
+    '        <service android:name="id.flutter.flutter_background_service.BackgroundService"\n'
+    '            android:foregroundServiceType="dataSync"\n'
+    '            android:exported="true"\n'
+    '            tools:replace="android:exported,android:foregroundServiceType"/>\n'
+)
+if 'flutter_background_service.BackgroundService' not in m:
+    m = m.replace('</application>', service + '    </application>', 1)
+# tel: havolalarini ochish uchun (url_launcher, Android 11+)
+if '<queries>' not in m:
+    m = m.replace('</manifest>', '    <queries>\n        <intent>\n            <action android:name="android.intent.action.DIAL"/>\n            <data android:scheme="tel"/>\n        </intent>\n    </queries>\n</manifest>', 1)
+write(mp, m)
+
+# ---------- app/build.gradle (Groovy) yoki build.gradle.kts ----------
+gp = os.path.join(APP, 'build.gradle')
+if not os.path.exists(gp):
+    sys.exit('android/app/build.gradle topilmadi (Flutter 3.24.x kutilgan: Groovy shablon)')
+g = read(gp)
+
+if 'keystoreProperties' not in g:
+    loader = (
+        "def keystoreProperties = new Properties()\n"
+        "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+        "if (keystorePropertiesFile.exists()) {\n"
+        "    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }\n"
+        "}\n\n"
+    )
+    g = g.replace('\nandroid {', '\n' + loader + 'android {', 1)
+    signing = (
+        "    signingConfigs {\n"
+        "        release {\n"
+        "            if (keystorePropertiesFile.exists()) {\n"
+        "                keyAlias keystoreProperties['keyAlias']\n"
+        "                keyPassword keystoreProperties['keyPassword']\n"
+        "                storeFile file(keystoreProperties['storeFile'])\n"
+        "                storePassword keystoreProperties['storePassword']\n"
+        "            }\n"
+        "        }\n"
+        "    }\n\n"
+    )
+    g = g.replace('    buildTypes {', signing + '    buildTypes {', 1)
+    g = re.sub(r'signingConfig\s*=?\s*signingConfigs\.debug', 'signingConfig signingConfigs.release', g)
+
+if 'coreLibraryDesugaringEnabled' not in g:
+    g = re.sub(r'(compileOptions\s*\{)', r'\1\n        coreLibraryDesugaringEnabled true', g, count=1)
+if 'desugar_jdk_libs' not in g:
+    g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
+write(gp, g)
+
+# ---------- ikonka (Pillow bo'lsa) ----------
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+    for name, px in sizes.items():
+        big = px * 4
+        img = Image.new('RGBA', (big, big), (20, 16, 43, 255))
+        d = ImageDraw.Draw(img)
+        d.ellipse((big * .14, big * .14, big * .86, big * .86), fill=(104, 0, 255, 255))
+        try:
+            font = ImageFont.truetype('DejaVuSans-Bold.ttf', int(big * .46))
+        except Exception:
+            font = ImageFont.load_default()
+        d.text((big / 2, big / 2), 'A', fill=(255, 191, 0, 255), font=font, anchor='mm')
+        img = img.resize((px, px), Image.LANCZOS)
+        out = os.path.join(APP, 'src', 'main', 'res', f'mipmap-{name}')
+        os.makedirs(out, exist_ok=True)
+        img.save(os.path.join(out, 'ic_launcher.png'))
+except Exception as e:  # ikonka majburiy emas
+    print('ikonka yaratilmadi:', e)
+
+print('android/ moslashtirildi')

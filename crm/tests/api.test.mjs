@@ -150,3 +150,18 @@ test('bir necha qo‘ng‘iroq: izohlar statussiz ham tarixda saqlanadi, eslatma
   r = await (await patch(id, { status: 'agreed', comment: 'To‘lov qildi' })).json()
   assert.equal(r.lead.nextContactAt, undefined)
 })
+
+test('mobil ilova: device login token beradi, Bearer bilan o‘qish/yozish ishlaydi, CSRF sarlavhasiz', async () => {
+  const r = await call(auth, '/api/auth/login', { method: 'POST', body: { username: '911440588', password: 'test-parol-123', device: true }, headers: { 'x-requested-with': 'crm' }, ip: '5.5.5.5' })
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('set-cookie'), null)
+  const { token } = await r.json()
+  assert.ok(token)
+  const bearer = { authorization: `Bearer ${token}` }
+  assert.equal((await call(leads, '/api/leads', { headers: bearer })).status, 200)
+  assert.equal((await call(leads, '/api/leads', { headers: { authorization: 'Bearer yaroqsiz.token.x' } })).status, 401)
+  await call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali Valiyev', phone: '+998901234567' } })
+  const list = await (await call(leads, '/api/leads', { headers: bearer })).json()
+  const patch = await call(leads, `/api/leads/${list.leads[0].id}`, { method: 'PATCH', body: { status: 'called', comment: 'gaplashdik' }, headers: bearer })
+  assert.equal(patch.status, 200)
+})

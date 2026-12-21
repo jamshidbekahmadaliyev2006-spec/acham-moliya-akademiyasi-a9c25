@@ -13,10 +13,12 @@ function secret() {
   return s
 }
 
-export function signSession(username, now = Date.now()) {
+export const DEVICE_SECONDS = 60 * 60 * 24 * 90
+
+export function signSession(username, now = Date.now(), seconds = SESSION_SECONDS) {
   const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
   const iat = Math.floor(now / 1000)
-  const payload = b64u(JSON.stringify({ sub: username, iat, exp: iat + SESSION_SECONDS }))
+  const payload = b64u(JSON.stringify({ sub: username, iat, exp: iat + seconds }))
   const sig = b64u(createHmac('sha256', secret()).update(`${header}.${payload}`).digest())
   return `${header}.${payload}.${sig}`
 }
@@ -49,6 +51,11 @@ function parseCookies(header) {
 
 /** So'rovdagi sessiyani qaytaradi yoki null. */
 export function getSession(req) {
+  const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') || '')
+  if (m) {
+    const s = verifySession(m[1])
+    if (s) return { ...s, bearer: true }
+  }
   const token = parseCookies(req.headers.get('cookie'))[COOKIE]
   return token ? verifySession(token) : null
 }
@@ -97,6 +104,7 @@ export function checkCredentials(username, password) {
 export function requireSession(req, { mutating = false } = {}) {
   const session = getSession(req)
   if (!session) return { error: 'unauthorized' }
-  if (mutating && req.headers.get('x-requested-with') !== 'crm') return { error: 'csrf' }
+  // Bearer token brauzer tomonidan avtomatik yuborilmaydi (CSRF xavfi yo'q); cookie uchun sarlavha shart.
+  if (mutating && !session.bearer && req.headers.get('x-requested-with') !== 'crm') return { error: 'csrf' }
   return { session }
 }

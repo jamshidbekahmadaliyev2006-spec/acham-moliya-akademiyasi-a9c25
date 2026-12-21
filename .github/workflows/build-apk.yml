@@ -1,0 +1,94 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Android loyihasini yaratish
+        working-directory: mobile
+        run: |
+          mkdir -p /tmp/keep && cp -r lib pubspec.yaml analysis_options.yaml /tmp/keep/
+          flutter create --platforms=android --org uz.aqcham --project-name aqcham_crm .
+          rm -rf lib test && cp -r /tmp/keep/lib ./lib && cp /tmp/keep/pubspec.yaml /tmp/keep/analysis_options.yaml .
+          pip install --quiet pillow || true
+          python3 tool/patch_android.py
+
+      # Imzo kaliti: GitHub Secrets'da bo'lsa o'sha, bo'lmasa bir marta yaratilib keshda saqlanadi
+      # (shunda yangi versiya eskisining ustiga o'rnatiladi).
+      - name: Imzo kaliti (kesh)
+        id: keycache
+        uses: actions/cache@v4
+        with:
+          path: mobile/keystore-cache
+          key: aqcham-crm-keystore-v1
+
+      - name: Imzo kalitini tayyorlash
+        working-directory: mobile
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p keystore-cache
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > keystore-cache/upload.jks
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=%s\n' "$KS_PASS" "$KS_PASS" "$PWD/keystore-cache/upload.jks" > keystore-cache/key.properties
+          elif [ ! -f keystore-cache/upload.jks ]; then
+            PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -v -keystore keystore-cache/upload.jks -storetype JKS -alias upload -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Aqcham CRM, O=Aqcham, C=UZ"
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=%s\n' "$PASS" "$PASS" "$PWD/keystore-cache/upload.jks" > keystore-cache/key.properties
+          fi
+          # storeFile yo'li har safar joriy papkaga moslanadi
+          sed -i "s#^storeFile=.*#storeFile=$PWD/keystore-cache/upload.jks#" keystore-cache/key.properties
+          cp keystore-cache/key.properties android/key.properties
+
+      - name: Bog'liqliklar
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Kod tahlili
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: APK yig'ish
+        working-directory: mobile
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - name: APK nomi
+        run: cp mobile/build/app/outputs/flutter-apk/app-release.apk aqcham-crm.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aqcham-crm-apk
+          path: aqcham-crm.apk
+
+      - name: Release'ga joylash (telefondan yuklab olish uchun)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Aqcham CRM ${{ github.run_number }}
+          body: Android ilova. Telefonda ochib, "Noma'lum manbadan o'rnatish"ga ruxsat bering.
+          files: aqcham-crm.apk
