@@ -34,7 +34,8 @@ button,input{font:inherit;color:inherit}
 .bar a.tel{font-size:.92rem;color:var(--ink-2);text-decoration:none;white-space:nowrap;
   display:inline-flex;align-items:center;gap:.4rem}
 .bar a.tel:hover{color:var(--violet)}
-.bar a.tel svg{flex:none;opacity:.6}
+.bar a.tel svg{flex:none;color:#16a34a;opacity:1}
+.bar a.tel:hover svg{color:#15803d}
 
 /* Qatlam: intro -> forma -> qolgani. Telefonda forma darhol ko'rinadi. */
 .shell{max-width:70rem;margin-inline:auto;padding:clamp(1.5rem,4vw,3rem) 1.25rem 2.5rem;
@@ -136,6 +137,7 @@ button,input{font:inherit;color:inherit}
   .mark span{display:none}
   .bar__in,.shell,.foot__in{padding-inline:1rem}
   .bar a.tel span{display:none}
+  .bar a.tel{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#16a34a1f}
   .card{padding:1.4rem 1.15rem 1.25rem;border-radius:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
