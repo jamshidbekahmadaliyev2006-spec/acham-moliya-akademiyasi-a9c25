@@ -175,9 +175,7 @@ export default function Stats() {
             <Kpi label="Mijoz narxi" value={s.cac === null ? '—' : formatUsd(s.cac)} hint="bitta sotuv uchun" />
           </div>
 
-          {s.total === 0 ? (
-            <div className="empty card">Bu davrda arizalar yo‘q.</div>
-          ) : (
+          {/* Lid bo‘lmasa ham barcha bo‘limlar ko‘rinib turadi (0 bilan) — lid tushishi bilan o‘zi to‘ladi */}
             <>
               <div className="grid-main">
                 <Card title="Kunlik leadlar" sub={`${periodLabel} ichida kuniga kelgan arizalar. Yashil qism — sotilganlari.`} className="grid-main__wide">
@@ -238,16 +236,13 @@ export default function Stats() {
                 <Card title="Til bo‘yicha"><HBars rows={s.byLang} /></Card>
               </div>
 
-              {(s.bySize.length > 0 || s.byWho.length > 0 || s.byReject.length > 0 || s.byOperator.length > 0) && (
-                <div className="grid3 grid3--gap">
-                  {s.bySize.length > 0 && <Card title="Xodimlar soni bo‘yicha"><HBars rows={s.bySize} /></Card>}
-                  {s.byWho.length > 0 && <Card title="Kim qatnashadi"><HBars rows={s.byWho} /></Card>}
-                  {s.byReject.length > 0 && <Card title="Rad etish sabablari"><HBars rows={s.byReject} /></Card>}
-                  {s.byOperator.length > 0 && <Card title="Operator bo‘yicha" sub="Lid bilan birinchi gaplashgan"><HBars rows={s.byOperator} /></Card>}
-                </div>
-              )}
+              <div className="grid3 grid3--gap">
+                <Card title="Xodimlar soni bo‘yicha"><HBars rows={s.bySize} /></Card>
+                <Card title="Kim qatnashadi"><HBars rows={s.byWho} /></Card>
+                <Card title="Rad etish sabablari"><HBars rows={s.byReject} /></Card>
+                <Card title="Operator bo‘yicha" sub="Lid bilan birinchi gaplashgan"><HBars rows={s.byOperator} /></Card>
+              </div>
             </>
-          )}
         </>
       )}
 

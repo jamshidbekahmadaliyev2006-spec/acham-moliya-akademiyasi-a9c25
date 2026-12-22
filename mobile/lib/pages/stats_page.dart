@@ -237,10 +237,6 @@ class _StatsPageState extends State<StatsPage> {
       const SizedBox(height: 12),
       _periods(),
       const SizedBox(height: 12),
-      if (total == 0) ...[
-        _section('Bu davrda arizalar yo‘q', null, const SizedBox.shrink()),
-        const SizedBox(height: 12),
-      ],
       GridView.count(
         crossAxisCount: 2,
         mainAxisSpacing: 12,
@@ -262,7 +258,7 @@ class _StatsPageState extends State<StatsPage> {
         ],
       ),
       const SizedBox(height: 12),
-      if (total > 0) ...[
+      ...[
         _section(
           'Kunlik leadlar',
           '${_periodLabel()} ichida kuniga kelgan arizalar',
@@ -366,10 +362,14 @@ class _StatsPageState extends State<StatsPage> {
         _barsCard('Kampaniya bo‘yicha', null, group(items, (l) => l.campaign.isEmpty ? 'Noma‘lum' : l.campaign)),
         const SizedBox(height: 12),
         _barsCard('Til bo‘yicha', null, group(items, (l) => l.lang.isEmpty ? '—' : l.lang.toUpperCase())),
-        if (bySize.isNotEmpty) ...[const SizedBox(height: 12), _barsCard('Xodimlar soni bo‘yicha', null, bySize)],
-        if (byWho.isNotEmpty) ...[const SizedBox(height: 12), _barsCard('Kim qatnashadi', null, byWho)],
-        if (byReject.isNotEmpty) ...[const SizedBox(height: 12), _barsCard('Rad etish sabablari', null, byReject)],
-        if (byOperator.isNotEmpty) ...[const SizedBox(height: 12), _barsCard('Operator bo‘yicha', 'Lid bilan birinchi gaplashgan', byOperator)],
+        const SizedBox(height: 12),
+        _barsCard('Xodimlar soni bo‘yicha', null, bySize),
+        const SizedBox(height: 12),
+        _barsCard('Kim qatnashadi', null, byWho),
+        const SizedBox(height: 12),
+        _barsCard('Rad etish sabablari', null, byReject),
+        const SizedBox(height: 12),
+        _barsCard('Operator bo‘yicha', 'Lid bilan birinchi gaplashgan', byOperator),
         const SizedBox(height: 12),
       ],
       _spendCard(),
