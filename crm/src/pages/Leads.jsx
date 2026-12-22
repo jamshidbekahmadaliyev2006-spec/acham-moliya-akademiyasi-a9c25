@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clock3, FileSpreadsheet, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
 import { useOutletContext } from 'react-router-dom'
@@ -48,9 +48,27 @@ export default function Leads() {
   const replaceLead = (lead) => setLeads((all) => all.map((l) => (l.id === lead.id ? lead : l)))
   const close = () => setDialog(null)
   // Filtr tanlanganda tugma qatorning o'rtasiga suriladi (telefonda surib ko'riladigan qator uchun)
-  const pick = (key, e) => {
-    setFilter(key)
-    e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  const pick = (key) => setFilter(key)
+  useEffect(() => {
+    document.querySelector('.chip.is-active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [filter])
+
+  // Telefonda ekranni o'ngga/chapga surib bo'limlar orasida o'tish
+  const touch = useRef(null)
+  const keys = ['all', ...STATUSES.map((s) => s.key)]
+  const onTouchStart = (e) => {
+    if (e.touches.length !== 1 || e.target.closest('.chips-wrap, input, textarea, .modal')) { touch.current = null; return }
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+  const onTouchEnd = (e) => {
+    const t = touch.current; touch.current = null
+    if (!t) return
+    const dx = e.changedTouches[0].clientX - t.x
+    const dy = e.changedTouches[0].clientY - t.y
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return
+    const i = keys.indexOf(filter)
+    const next = keys[dx < 0 ? i + 1 : i - 1] // chapga surilsa — keyingi bo'lim
+    if (next) setFilter(next)
   }
 
   async function remove() {
@@ -95,11 +113,11 @@ export default function Leads() {
 
       <div className="chips-wrap">
         <div className="chips" role="tablist" aria-label="Status bo‘yicha filtr">
-          <button role="tab" aria-selected={filter === 'all'} className={`chip ${filter === 'all' ? 'is-active' : ''}`} onClick={(e) => pick('all', e)}>
+          <button role="tab" aria-selected={filter === 'all'} className={`chip ${filter === 'all' ? 'is-active' : ''}`} onClick={() => pick('all')}>
             Hammasi <b>{counts.all}</b>
           </button>
           {STATUSES.map((s) => (
-            <button key={s.key} role="tab" aria-selected={filter === s.key} className={`chip chip--${s.key} ${filter === s.key ? 'is-active' : ''}`} onClick={(e) => pick(s.key, e)}>
+            <button key={s.key} role="tab" aria-selected={filter === s.key} className={`chip chip--${s.key} ${filter === s.key ? 'is-active' : ''}`} onClick={() => pick(s.key)}>
               <i className="chip__dot" />
               {s.label} <b>{counts[s.key] || 0}</b>
             </button>
@@ -107,6 +125,7 @@ export default function Leads() {
         </div>
       </div>
 
+      <div className="swipe" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {error && <div className="alert">{error} <button className="link" onClick={refresh}>Qayta urinish</button></div>}
       {leads === null && !error && <div className="empty">Yuklanmoqda…</div>}
       {leads && !visible.length && <div className="empty">{leads.length ? 'Hech narsa topilmadi' : 'Hozircha arizalar yo‘q'}</div>}
@@ -123,6 +142,7 @@ export default function Leads() {
             onDelete={() => setDialog({ type: 'delete', lead: l })}
           />
         ))}
+      </div>
       </div>
 
       {dialog?.type === 'status' && (

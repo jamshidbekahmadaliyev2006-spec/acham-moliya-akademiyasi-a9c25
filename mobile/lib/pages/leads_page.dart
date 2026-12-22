@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core.dart';
@@ -17,6 +18,24 @@ class LeadsPage extends StatefulWidget {
 class _LeadsPageState extends State<LeadsPage> {
   String _filter = 'all';
   String _query = '';
+  final _tabScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _tabScroll.dispose();
+    super.dispose();
+  }
+
+  void _revealTab() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_tabScroll.hasClients) return;
+      final keys = ['all', ...statuses.map((s) => s.key)];
+      final i = keys.indexOf(_filter);
+      final max = _tabScroll.position.maxScrollExtent;
+      final target = keys.length <= 1 ? 0.0 : max * i / (keys.length - 1);
+      _tabScroll.animateTo(target.clamp(0.0, max), duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,13 +79,26 @@ class _LeadsPageState extends State<LeadsPage> {
         height: 42,
         margin: const EdgeInsets.fromLTRB(14, 6, 14, 0),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Brand.line))),
-        child: ListView(scrollDirection: Axis.horizontal, children: [
+        child: ListView(controller: _tabScroll, scrollDirection: Axis.horizontal, children: [
           _tab('all', 'Hammasi', count('all')),
           for (final s in statuses) _tab(s.key, s.label, count(s.key)),
         ]),
       ),
       Expanded(
-        child: RefreshIndicator(
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (v.abs() < 250) return;
+            final keys = ['all', ...statuses.map((s) => s.key)];
+            final i = keys.indexOf(_filter);
+            final next = v < 0 ? i + 1 : i - 1; // chapga surilsa — keyingi bo'lim
+            if (next < 0 || next >= keys.length) return;
+            HapticFeedback.selectionClick();
+            setState(() => _filter = keys[next]);
+            _revealTab();
+          },
+          child: RefreshIndicator(
           onRefresh: store.refresh,
           child: items.isEmpty
               ? ListView(children: [SizedBox(height: 300, child: emptyState(Icons.inbox_outlined, 'Ariza topilmadi'))])
@@ -74,6 +106,7 @@ class _LeadsPageState extends State<LeadsPage> {
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
                   children: [GroupedList(children: [for (final l in items) LeadTile(store: store, lead: l)])],
                 ),
+          ),
         ),
       ),
     ]);
@@ -83,7 +116,10 @@ class _LeadsPageState extends State<LeadsPage> {
     final sel = _filter == key;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _filter = key),
+      onTap: () {
+        setState(() => _filter = key);
+        _revealTab();
+      },
       child: Container(
         margin: const EdgeInsets.only(right: 18),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: sel ? Brand.purple : Colors.transparent, width: 2))),
@@ -115,6 +151,17 @@ class LeadTile extends StatelessWidget {
         ]),
         const SizedBox(height: 2),
         Text(tariff == null ? lead.phoneView : '${lead.phoneView} · $tariff', style: const TextStyle(color: Brand.muted, fontSize: 13.5)),
+        if (lead.companySize.isNotEmpty || lead.who.isNotEmpty || lead.amount != null || lead.rejectReason.isNotEmpty || lead.repeatCount > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              if (lead.amount != null) _tag('${formatSum(lead.amount!)} so‘m', const Color(0xFF15803D)),
+              if (lead.rejectReason.isNotEmpty) _tag(lead.rejectReason, const Color(0xFFDC2626)),
+              if (lead.companySize.isNotEmpty) _tag(sizeLabels[lead.companySize] ?? lead.companySize, Brand.muted),
+              if (lead.who.isNotEmpty) _tag(whoLabels[lead.who] ?? lead.who, Brand.muted),
+              if (lead.repeatCount > 0) _tag('+${lead.repeatCount} qayta', Brand.purple),
+            ]),
+          ),
         if (rs != null && !finalStatuses.contains(lead.status))
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -178,6 +225,12 @@ class LeadTile extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _tag(String text, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: color.withAlpha(24), borderRadius: BorderRadius.circular(8)),
+        child: Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+      );
 
   Future<void> _confirmDelete(BuildContext context) async {
     final ok = await showDialog<bool>(

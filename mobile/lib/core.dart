@@ -44,6 +44,39 @@ const talkedStatuses = ['called', 'negotiation', 'agreed', 'payment', 'sold', 'r
 
 const tariffs = <String, String>{'standart': 'Standart', 'premium': 'Premium', 'vip': 'VIP'};
 
+const sizeLabels = <String, String>{
+  '1-5': '1–5 xodim',
+  '6-20': '6–20 xodim',
+  '21-50': '21–50 xodim',
+  '50+': '50+ xodim',
+  '1-20': '1–20 xodim',
+  '20-40': '20–40 xodim',
+  '40-60': '40–60 xodim',
+  '60+': '60 dan yuqori',
+};
+
+const whoLabels = <String, String>{
+  'ozim': 'O‘zim',
+  'ozim_va_moliyachi': 'O‘zim + moliyachi',
+  'xodim': 'Faqat xodim',
+  'ozim_va_xodim': 'O‘zim + xodimim',
+  'boshqa': 'Boshqa',
+};
+
+const rejectReasons = <String>['Narx qimmat', 'Vaqti to‘g‘ri kelmadi', 'Qiziqmadi', 'Keyingi oqimda', 'Joylashuv uzoq'];
+
+const quickComments = <String>['Ko‘tarmadi', 'Band, keyin qo‘ng‘iroq qiling', 'Narx so‘radi', 'O‘ylab ko‘radi', 'Telegram yubordim'];
+
+String formatSum(int n) {
+  final s = n.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 DateTime? _date(dynamic v) => v is String && v.isNotEmpty ? DateTime.tryParse(v)?.toLocal() : null;
@@ -68,6 +101,8 @@ class HistoryEntry {
 
 class Lead {
   final String id, name, phone, tariff, source, campaign, lang, status, lastComment, nextContactNote;
+  final String creative, companySize, who, rejectReason;
+  final int? amount;
   final DateTime createdAt;
   final int repeatCount;
   final List<HistoryEntry> history;
@@ -88,6 +123,11 @@ class Lead {
     required this.repeatCount,
     required this.history,
     required this.nextContactAt,
+    this.creative = '',
+    this.companySize = '',
+    this.who = '',
+    this.rejectReason = '',
+    this.amount,
   });
 
   factory Lead.fromJson(Map<String, dynamic> j) => Lead(
@@ -105,6 +145,11 @@ class Lead {
         repeatCount: (j['repeatCount'] is num) ? (j['repeatCount'] as num).toInt() : 0,
         history: ((j['history'] as List?) ?? const []).whereType<Map>().map((e) => HistoryEntry.fromJson(Map<String, dynamic>.from(e))).toList(),
         nextContactAt: _date(j['nextContactAt']),
+        creative: _str(j['creative']),
+        companySize: _str(j['companySize']),
+        who: _str(j['who']),
+        rejectReason: _str(j['rejectReason']),
+        amount: j['amount'] is num ? (j['amount'] as num).toInt() : null,
       );
 
   /// Menejer qilgan aloqalar (sayt va faqat-eslatma yozuvlari hisobga olinmaydi).

@@ -91,3 +91,6 @@
   .wait { flex-wrap: wrap; }
   .wait__go { width: 100%; }
 }
+
+/* Telefonda surib o'tish uchun maydon (ro'yxat bo'sh bo'lsa ham javob beradi) */
+.swipe{min-height:60vh;touch-action:pan-y}

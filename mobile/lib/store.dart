@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'api.dart';
@@ -41,7 +42,13 @@ class Store extends ChangeNotifier with WidgetsBindingObserver {
     if (_busy || _disposed) return;
     _busy = true;
     try {
-      leads = await Api.leads();
+      final fresh = await Api.leads();
+      final before = leads;
+      if (before != null) {
+        final known = before.map((l) => l.id).toSet();
+        if (fresh.any((l) => !known.contains(l.id) && l.status == 'new')) _ring();
+      }
+      leads = fresh;
       error = '';
     } on ApiException catch (e) {
       if (e.unauthorized) {
@@ -52,6 +59,15 @@ class Store extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       _busy = false;
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// Ilova ochiq bo'lganda yangi ariza kelsa — ovoz va tebranish.
+  Future<void> _ring() async {
+    for (var i = 0; i < 3; i++) {
+      SystemSound.play(SystemSoundType.alert);
+      HapticFeedback.heavyImpact();
+      await Future<void>.delayed(const Duration(milliseconds: 450));
     }
   }
 

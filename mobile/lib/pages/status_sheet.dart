@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core.dart';
 import '../store.dart';
@@ -29,6 +30,8 @@ class _StatusForm extends StatefulWidget {
 
 class _StatusFormState extends State<_StatusForm> {
   final _comment = TextEditingController();
+  late final _amount = TextEditingController(text: widget.lead.amount?.toString() ?? '');
+  late String _reject = widget.lead.rejectReason;
   late String _status = widget.lead.status;
   late String _tariff = widget.lead.tariff;
   DateTime? _next;
@@ -51,10 +54,12 @@ class _StatusFormState extends State<_StatusForm> {
   @override
   void dispose() {
     _comment.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
   bool get _isFinal => finalStatuses.contains(_status);
+  bool get _hasAmount => _status == 'agreed' || _status == 'payment' || _status == 'sold';
 
   void _setNext(DateTime? d) => setState(() {
         _next = d;
@@ -76,6 +81,12 @@ class _StatusFormState extends State<_StatusForm> {
     if (_status != widget.lead.status) body['status'] = _status;
     if (comment.isNotEmpty) body['comment'] = comment;
     if (_tariff != widget.lead.tariff && _tariff.isNotEmpty) body['tariff'] = _tariff;
+    if (_hasAmount) {
+      final digits = _amount.text.replaceAll(RegExp(r'\D'), '');
+      final value = digits.isEmpty ? null : int.tryParse(digits);
+      if (value != widget.lead.amount) body['amount'] = value;
+    }
+    if (_status == 'rejected' && _reject != widget.lead.rejectReason) body['rejectReason'] = _reject;
     if (!_isFinal && _next != widget.lead.nextContactAt) body['nextContactAt'] = _next?.toUtc().toIso8601String();
     if (body.isEmpty) {
       Navigator.pop(context);
@@ -120,7 +131,20 @@ class _StatusFormState extends State<_StatusForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(labelText: 'Mijoz nima dedi?', border: OutlineInputBorder()),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final q in quickComments)
+              ActionChip(
+                label: Text(q, style: const TextStyle(fontSize: 12.5)),
+                onPressed: () {
+                  final t = _comment.text.trim();
+                  _comment.text = t.isEmpty ? q : '$t. $q';
+                  _comment.selection = TextSelection.collapsed(offset: _comment.text.length);
+                  if (q == 'Ko‘tarmadi') setState(() => _status = 'no_answer');
+                },
+              ),
+          ]),
+          const SizedBox(height: 14),
           const Text('Natija', style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -133,6 +157,23 @@ class _StatusFormState extends State<_StatusForm> {
                 onSelected: (_) => setState(() => _status = s.key),
               ),
           ]),
+          if (_status == 'rejected') ...[
+            const SizedBox(height: 16),
+            const Text('Rad etish sababi', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final r in rejectReasons) ChoiceChip(label: Text(r), selected: _reject == r, onSelected: (_) => setState(() => _reject = _reject == r ? '' : r)),
+            ]),
+          ],
+          if (_hasAmount) ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: _amount,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(12)],
+              decoration: const InputDecoration(labelText: 'Summa (so‘m)', border: OutlineInputBorder()),
+            ),
+          ],
           if (!_isFinal) ...[
             const SizedBox(height: 16),
             const Text('Keyingi aloqa', style: TextStyle(fontWeight: FontWeight.w800)),

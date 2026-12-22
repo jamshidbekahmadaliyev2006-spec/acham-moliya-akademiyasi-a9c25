@@ -16,7 +16,15 @@ import 'core.dart';
 final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
 const _serviceChannel = AndroidNotificationChannel('crm_service', 'Kuzatuv', description: 'CRM fonda ishlab turibdi', importance: Importance.low);
-const _alertChannel = AndroidNotificationChannel('crm_alerts', 'Ariza va eslatmalar', description: 'Yangi arizalar va qo‘ng‘iroq eslatmalari', importance: Importance.max);
+const _alertChannel = AndroidNotificationChannel(
+  'crm_alerts_v2',
+  'Ariza va eslatmalar (ovozli)',
+  description: 'Yangi arizalar va qo‘ng‘iroq eslatmalari — ovoz va tebranish bilan',
+  importance: Importance.max,
+  playSound: true,
+  enableVibration: true,
+  audioAttributesUsage: AudioAttributesUsage.alarm,
+);
 
 Future<void> initNotifications() async {
   await _plugin.initialize(const InitializationSettings(android: AndroidInitializationSettings('@drawable/ic_stat')));
@@ -43,6 +51,9 @@ Future<void> _show(int id, String title, String body) {
         channelDescription: _alertChannel.description,
         importance: Importance.max,
         priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
         category: AndroidNotificationCategory.reminder,
         styleInformation: BigTextStyleInformation(body),
         color: Brand.purple,
