@@ -4,23 +4,16 @@ export const CONTACT = {
   telegram: 'https://t.me/aqcham_admin',
 }
 
-export const FEATURES = [
-  '10 ta offline dars',
-  'Yanvar hisobotlari tayyor',
-  'Sertifikat',
+export const SIZES = [
+  ['1-20', '1–20'],
+  ['20-40', '20–40'],
+  ['40-60', '40–60'],
+  ['60+', '60 dan yuqori'],
 ]
 
-export const STATS = [
-  ['9-yanvar', 'kurs boshlanishi'],
-  ['7-fevral', 'yakun va sertifikat'],
-  ['22 ta', 'joy Premium va VIP uchun'],
-]
-
-export const TOPICS = [
-  'Bevosita pul oqimi',
-  'Foyda va zarar',
-  'Balans',
-  'Bilvosita pul oqimi',
-  'Moliya modeli',
-  'Sertifikat',
+export const WHOS = [
+  ['ozim', 'O‘zim'],
+  ['ozim_va_xodim', 'O‘zim + xodimim'],
+  ['xodim', 'Xodim'],
+  ['boshqa', 'Boshqa'],
 ]

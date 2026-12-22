@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { BarChart3, List, LogOut, PhoneCall } from 'lucide-react'
-import { useLeads, useNow } from '../hooks.js'
+import { useLeads, useNow, useSettings } from '../hooks.js'
 import { api } from '../lib/api.js'
 import { beep, markFired, systemNotify, wasFired } from '../lib/alerts.js'
 import { formatWhen, reminderState } from '../lib/contacts.js'
@@ -21,6 +21,7 @@ export default function Layout({ user, onLogout }) {
     },
   })
   const now = useNow(15_000)
+  const cfg = useSettings()
   const { leads, setLeads } = store
   const [dialog, setDialog] = useState(null)
 
@@ -68,7 +69,7 @@ export default function Layout({ user, onLogout }) {
           </div>
         </div>
       </header>
-      <main className="page"><Outlet context={{ ...store, now }} /></main>
+      <main className="page"><Outlet context={{ ...store, ...cfg, now }} /></main>
       {dialog && <StatusModal lead={dialog} onClose={() => setDialog(null)} onSaved={(l) => { replace(l); toast('Saqlandi') }} onError={(m) => toast(m, 'err')} />}
     </>
   )

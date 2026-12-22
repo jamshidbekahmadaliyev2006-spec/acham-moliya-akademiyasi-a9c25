@@ -1,6 +1,6 @@
 import { BellRing, ChevronRight, Clock, Copy, MessageSquareText, Pencil, Phone, Trash2 } from 'lucide-react'
-import { STATUS_LABEL, TARIFF_LABEL } from '../../shared/constants.js'
-import { formatDateTime, formatPhoneView } from '../lib/format.js'
+import { STATUS_LABEL, TARIFF_LABEL, SIZE_LABEL, WHO_LABEL } from '../../shared/constants.js'
+import { formatDateTime, formatMoney, formatPhoneView } from '../lib/format.js'
 import { commentsOf, contactInfo, formatDuration, formatWhen, reactionTone, reminderState, reminderText } from '../lib/contacts.js'
 import { useToast } from './Toast.jsx'
 
@@ -39,6 +39,13 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onComments, o
           <span className="tag">{(lead.lang || 'uz').toUpperCase()}</span>
           {src && <span className="tag">Manba: {src}</span>}
           {campaign && <span className="tag">Kampaniya: {campaign}</span>}
+          {lead.creative && <span className="tag">Kreativ: {lead.creative}</span>}
+          {lead.companySize && <span className="tag">{SIZE_LABEL[lead.companySize] || lead.companySize}</span>}
+          {lead.who && <span className="tag">{WHO_LABEL[lead.who] || lead.who}</span>}
+          {lead.amount > 0 && ['agreed', 'payment', 'sold'].includes(lead.status) && <span className="tag tag--money">{formatMoney(lead.amount)} so‘m</span>}
+          {lead.status === 'rejected' && lead.rejectReason && <span className="tag tag--bad">Sabab: {lead.rejectReason}</span>}
+          {lead.owner && <span className="tag">Operator: {lead.owner}</span>}
+          {info.count > 0 && <span className="tag">{info.count} urinish</span>}
         </div>
         <dl className="times">
           <div><dt>Kelgan</dt><dd>{formatDateTime(lead.createdAt)}</dd></div>

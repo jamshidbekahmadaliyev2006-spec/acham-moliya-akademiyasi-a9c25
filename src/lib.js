@@ -14,7 +14,7 @@ export function initAnalytics() {
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA)
     document.head.appendChild(s)
   }
-  if (/^\d{5,20}$/.test(PX)) {
+  if (/^\d{5,20}$/.test(PX) && !window.fbq) {
     /* eslint-disable */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = true; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
     window.fbq('init', PX); window.fbq('track', 'PageView')
@@ -32,8 +32,13 @@ export function formatPhone(raw) {
   let d = raw.replace(/\D/g, '')
   if (d.startsWith('998')) d = d.slice(3)
   d = d.slice(0, 9)
-  const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean)
-  return d.length || raw.includes('+') ? '+998' + (p.length ? ' ' + p.join(' ') : '') : ''
+  if (!d) return ''
+  let out = '+998 (' + d.slice(0, 2)
+  if (d.length >= 2) out += ')'
+  if (d.length > 2) out += ' ' + d.slice(2, 5)
+  if (d.length > 5) out += '-' + d.slice(5, 7)
+  if (d.length > 7) out += '-' + d.slice(7, 9)
+  return out
 }
 export const phoneDigits = (v) => v.replace(/\D/g, '')
 export const phoneValid = (v) => phoneDigits(v).length === 12
@@ -43,7 +48,7 @@ export const phoneValid = (v) => phoneDigits(v).length === 12
    2) bo'lmasa — Netlify Forms (netlify.com > Forms bo'limida ko'rinadi) */
 /** Reklama manbasi: ?utm_source=...&utm_medium=...&utm_campaign=... (sessiya davomida saqlanadi) */
 function readUtm() {
-  const keys = ['utm_source', 'utm_medium', 'utm_campaign']
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
   try {
     const q = new URLSearchParams(location.search)
     if (keys.some((k) => q.get(k))) sessionStorage.setItem('utm', JSON.stringify(Object.fromEntries(keys.map((k) => [k, q.get(k) || '']))))
@@ -63,12 +68,12 @@ async function postNetlifyForm(payload) {
  * Ariza CRM'ga (VITE_LEAD_ENDPOINT) yuboriladi. CRM ishlamasa ariza yo'qolmasligi uchun
  * Netlify Forms'ga zaxira sifatida yoziladi. Qaytaradi: { duplicate } — shu raqam avval ariza qoldirganmi.
  */
-export async function submitLead({ name, phone, source, company }) {
+export async function submitLead({ name, phone, source, company, company_size, who }) {
   const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
   const utm = readUtm()
-  const payload = { name, phone, source, company, lang: 'uz', ...utm }
+  const payload = { name, phone, source, company, company_size, who, lang: 'uz', ...utm }
   if (!endpoint) {
-    await postNetlifyForm({ name, phone, source, company })
+    await postNetlifyForm({ name, phone, source, company, company_size, who, ...utm })
     return { duplicate: false }
   }
   try {
@@ -77,7 +82,7 @@ export async function submitLead({ name, phone, source, company }) {
     const data = await r.json().catch(() => ({}))
     return { duplicate: data.duplicate === true }
   } catch (err) {
-    await postNetlifyForm({ name, phone, source: `${source || ''} (zaxira)`, company })
+    await postNetlifyForm({ name, phone, source: `${source || ''} (zaxira)`, company, company_size, who, ...utm })
     return { duplicate: false }
   }
 }

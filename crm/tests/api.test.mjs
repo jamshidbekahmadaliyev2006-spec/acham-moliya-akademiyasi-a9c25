@@ -9,6 +9,7 @@ process.env.CRM_ALLOWED_ORIGINS = 'https://landing.example'
 
 const auth = (await import('../netlify/functions/auth.mjs')).default
 const leads = (await import('../netlify/functions/leads.mjs')).default
+const settings = (await import('../netlify/functions/settings.mjs')).default
 const { __resetMemoryStore } = await import('../netlify/lib/store.mjs')
 
 const BASE = 'https://crm.example'
@@ -164,4 +165,58 @@ test('mobil ilova: device login token beradi, Bearer bilan o‘qish/yozish ishla
   const list = await (await call(leads, '/api/leads', { headers: bearer })).json()
   const patch = await call(leads, `/api/leads/${list.leads[0].id}`, { method: 'PATCH', body: { status: 'called', comment: 'gaplashdik' }, headers: bearer })
   assert.equal(patch.status, 200)
+})
+
+test('yangi maydonlar: kreativ, saralash savollari, summa, rad sababi, operator', async () => {
+  const pub = await call(leads, '/api/leads', { method: 'POST', body: { name: 'Sardor Test', phone: '901234567', utm_content: 'reel-02 Oylik foyda', company_size: '20-40', who: 'ozim', tariff: 'vip' }, ip: '5.5.5.1' })
+  assert.equal(pub.status, 201)
+  const cookie = await login('5.5.5.2')
+  const [lead] = (await (await call(leads, '/api/leads', { headers: { cookie } })).json()).leads
+  assert.equal(lead.creative, 'reel-02 Oylik foyda')
+  assert.equal(lead.companySize, '20-40')
+  assert.equal(lead.who, 'ozim')
+  // noto'g'ri saralash qiymati e'tiborga olinmaydi
+  await call(leads, '/api/leads', { method: 'POST', body: { name: 'Bekzod Test', phone: '907654321', company_size: '999', who: 'x' }, ip: '5.5.5.3' })
+  const all = (await (await call(leads, '/api/leads', { headers: { cookie } })).json()).leads
+  const other = all.find((l) => l.name === 'Bekzod Test')
+  assert.equal(other.companySize, null)
+  assert.equal(other.who, null)
+
+  const patch = (body) => call(leads, `/api/leads/${lead.id}`, { method: 'PATCH', body, headers: write(cookie) }).then((r) => r.json().then((j) => ({ status: r.status, ...j })))
+  let r = await patch({ status: 'payment', amount: '5000000', comment: 'Ertaga to‘laydi' })
+  assert.equal(r.lead.status, 'payment')
+  assert.equal(r.lead.amount, 5000000)
+  assert.equal(r.lead.owner, '911440588')
+  r = await patch({ status: 'sold' })
+  assert.equal(r.lead.status, 'sold')
+  assert.equal(r.lead.amount, 5000000)
+  assert.equal((await patch({ amount: -5 })).status, 400)
+  assert.equal((await patch({ amount: 'abc' })).status, 400)
+  r = await patch({ status: 'rejected', rejectReason: 'Narx qimmat' })
+  assert.equal(r.lead.rejectReason, 'Narx qimmat')
+  // rad etilgandan keyin boshqa statusga o'tsa sabab o'chadi
+  r = await patch({ status: 'next_stream' })
+  assert.equal(r.lead.rejectReason, undefined)
+  // yakuniy statusda keyingi aloqa eslatmasi saqlanmaydi
+  r = await patch({ nextContactAt: new Date(Date.now() + 3600_000).toISOString() })
+  assert.equal(r.lead.nextContactAt, undefined)
+})
+
+test('sozlamalar: sessiyasiz 401, joylar va kunlik xarajat saqlanadi', async () => {
+  assert.equal((await call(settings, '/api/settings')).status, 401)
+  const cookie = await login('6.6.6.1')
+  let r = await (await call(settings, '/api/settings', { headers: { cookie } })).json()
+  assert.deepEqual(r.settings.seats, { standart: 20, premium: 12, vip: 10 })
+  assert.deepEqual(r.settings.spend, {})
+  const put = (body) => call(settings, '/api/settings', { method: 'PUT', body, headers: write(cookie) })
+  assert.equal((await call(settings, '/api/settings', { method: 'PUT', body: { seats: { vip: 5 } }, headers: { cookie } })).status, 403) // CSRF
+  r = await (await put({ seats: { vip: 15 }, spend: { day: '2026-12-20', amount: 42.5 } })).json()
+  assert.equal(r.settings.seats.vip, 15)
+  assert.equal(r.settings.seats.standart, 20)
+  assert.equal(r.settings.spend['2026-12-20'], 42.5)
+  assert.equal((await put({ seats: { vip: -1 } })).status, 400)
+  assert.equal((await put({ seats: { gold: 3 } })).status, 400)
+  assert.equal((await put({ spend: { day: 'kecha', amount: 5 } })).status, 400)
+  r = await (await put({ spend: { day: '2026-12-20', amount: null } })).json()
+  assert.deepEqual(r.settings.spend, {})
 })

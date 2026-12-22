@@ -12,7 +12,7 @@ function niceMax(max) {
  * yagona asos chizig'idan o'sadi. Faqat eng yuqori va oxirgi qiymat yoziladi; qolgani tooltip'da.
  * highlight: ajratib ko'rsatiladigan ustun kaliti (qolganlari och rangda).
  */
-export default function Columns({ data, xEvery = 1, highlight, unit = 'ta', showAverage = false, height = 200 }) {
+export default function Columns({ data, xEvery = 1, highlight, unit = 'ta', showAverage = false, height = 200, subLabel = '' }) {
   const [tip, bind] = useTip()
   const max = Math.max(...data.map((d) => d.count), 0)
   const top = niceMax(max)
@@ -39,9 +39,11 @@ export default function Columns({ data, xEvery = 1, highlight, unit = 'ta', show
             const isHi = highlight === undefined ? true : highlight === d.key
             const showVal = d.count > 0 && (i === peak || i === last)
             return (
-              <div className="col" key={d.key} {...bind(<><b>{d.label}</b><span>{d.count} {unit}</span></>)} aria-label={`${d.label}: ${d.count} ${unit}`}>
+              <div className="col" key={d.key} {...bind(<><b>{d.label}</b><span>{d.count} {unit}</span>{subLabel && d.sub > 0 && <span>{subLabel}: {d.sub}</span>}</>)} aria-label={`${d.label}: ${d.count} ${unit}`}>
                 <div className="col__val">{showVal ? d.count : ''}</div>
-                <div className={`col__bar ${isHi ? '' : 'is-dim'}`} style={{ height: `${(d.count / top) * 100}%`, minHeight: d.count ? 4 : 2 }} />
+                <div className={`col__bar ${isHi ? '' : 'is-dim'}`} style={{ height: `${(d.count / top) * 100}%`, minHeight: d.count ? 4 : 2 }}>
+                  {d.sub > 0 && <i className="col__sub" style={{ height: `${Math.min(100, (d.sub / d.count) * 100)}%` }} />}
+                </div>
               </div>
             )
           })}

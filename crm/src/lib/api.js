@@ -25,5 +25,7 @@ export const api = {
   logout: () => request('/api/auth/logout', { method: 'POST' }),
   leads: () => request('/api/leads'),
   updateLead: (id, patch) => request(`/api/leads/${id}`, { method: 'PATCH', body: patch }),
+  settings: () => request('/api/settings'),
+  saveSettings: (patch) => request('/api/settings', { method: 'PUT', body: patch }),
   deleteLead: (id) => request(`/api/leads/${id}`, { method: 'DELETE' }),
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, Search } from 'lucide-react'
+import { Clock3, FileSpreadsheet, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
 import { useOutletContext } from 'react-router-dom'
 import { api } from '../lib/api.js'
@@ -9,11 +9,13 @@ import StatusModal from '../components/StatusModal.jsx'
 import HistoryModal from '../components/HistoryModal.jsx'
 import CommentsModal from '../components/CommentsModal.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
+import Seats from '../components/Seats.jsx'
+import { formatDuration } from '../lib/contacts.js'
 import { useToast } from '../components/Toast.jsx'
 
 export default function Leads() {
   const toast = useToast()
-  const { leads, setLeads, error, refresh, now } = useOutletContext()
+  const { leads, setLeads, error, refresh, now, settings } = useOutletContext()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
@@ -34,6 +36,14 @@ export default function Leads() {
         (!q || l.name.toLowerCase().includes(q) || (digits && l.phone.replace(/\D/g, '').includes(digits))),
     )
   }, [leads, filter, query])
+
+  // Hali tegilmagan (Yangi) arizalar: eng eskisi 30 daqiqadan oshgan bo'lsa ogohlantiramiz
+  const waiting = useMemo(() => {
+    const fresh = (leads || []).filter((l) => l.status === 'new')
+    if (!fresh.length) return null
+    const oldest = Math.min(...fresh.map((l) => +new Date(l.createdAt)))
+    return { n: fresh.length, ms: now - oldest }
+  }, [leads, now])
 
   const replaceLead = (lead) => setLeads((all) => all.map((l) => (l.id === lead.id ? lead : l)))
   const close = () => setDialog(null)
@@ -66,7 +76,19 @@ export default function Leads() {
         </div>
       </div>
 
-      <div className="search">
+      <Seats leads={leads} settings={settings} />
+      {waiting && waiting.ms > 30 * 60_000 && (
+        <div className="wait" role="status">
+          <span className="wait__ic"><Clock3 size={20} /></span>
+          <div className="wait__txt">
+            <b>{waiting.n} ta lid javob kutmoqda</b>
+            <span>Eng eskisi {formatDuration(waiting.ms)} oldin kelgan. Tez qo‘ng‘iroq sotuvga eng kuchli ta’sir qiladi.</span>
+          </div>
+          <button className="wait__go" onClick={() => setFilter('new')}>Ko‘rish</button>
+        </div>
+      )}
+
+      <div className="search" style={{ marginTop: 12 }}>
         <Search size={18} />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ism yoki telefon bo‘yicha qidirish" />
       </div>

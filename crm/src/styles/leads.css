@@ -12,11 +12,13 @@
 .chip.is-active b { background: var(--c); color: #fff; }
 .chip--new { --c: var(--s-new); } .chip--called { --c: var(--s-called); } .chip--no_answer { --c: var(--s-no_answer); }
 .chip--negotiation { --c: var(--s-negotiation); } .chip--agreed { --c: var(--s-agreed); } .chip--rejected { --c: var(--s-rejected); }
+.chip--payment { --c: var(--s-payment); } .chip--sold { --c: var(--s-sold); } .chip--next_stream { --c: var(--s-next_stream); }
 
 .list { display: grid; gap: 14px; }
 .lead { --c: var(--purple); display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; padding: 18px; background: #fff; border-radius: 16px; border: 1px solid var(--line); border-left: 6px solid var(--c); box-shadow: 0 2px 10px rgba(40,20,90,.05); }
 .lead--new { --c: var(--s-new); } .lead--called { --c: var(--s-called); } .lead--no_answer { --c: var(--s-no_answer); }
 .lead--negotiation { --c: var(--s-negotiation); } .lead--agreed { --c: var(--s-agreed); } .lead--rejected { --c: var(--s-rejected); }
+.lead--payment { --c: var(--s-payment); } .lead--sold { --c: var(--s-sold); } .lead--next_stream { --c: var(--s-next_stream); }
 .lead__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lead__name { font-size: 18px; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
@@ -44,4 +46,48 @@
 @media (min-width: 900px) {
   .chips-wrap { position: static; margin: 14px 0 18px; padding: 0; background: none; }
   .chips { flex-wrap: wrap; overflow: visible; }
+}
+
+.tag--money { background: color-mix(in srgb, var(--s-sold) 14%, #fff); color: var(--s-sold); font-weight: 600; }
+.tag--bad { background: color-mix(in srgb, var(--s-rejected) 11%, #fff); color: var(--s-rejected); }
+
+/* Joylar: asosiy raqam — qolgan joy */
+.seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+.seat { --c: var(--purple); display: grid; gap: 10px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 10px rgba(40,20,90,.04); }
+.seat__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.seat__name { font-size: 15px; font-weight: 700; }
+.seat__tag { padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+.seat__main { display: flex; align-items: baseline; gap: 8px; line-height: 1; }
+.seat__left-n { font-size: 40px; font-weight: 700; color: var(--c); letter-spacing: -.02em; }
+.seat__left-t { font-size: 14px; color: var(--muted); }
+.seat__blocks { display: flex; gap: 3px; }
+.seat__blocks i { flex: 1; min-width: 0; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--c) 14%, #fff); }
+.seat__blocks i.is-sold { background: var(--c); }
+.seat__track { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, #fff); overflow: hidden; }
+.seat__track i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+.seat__foot { font-size: 12.5px; color: var(--muted); }
+.seat--near { --c: #c2610c; }
+.seat--full { --c: var(--s-rejected); border-color: color-mix(in srgb, var(--s-rejected) 35%, #fff); }
+
+/* Kutayotgan lidlar ogohlantirishi: brend ranglarida (to'q ko'k + oltin) */
+.wait { display: flex; align-items: center; gap: 14px; margin: 12px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--navy); color: #fff; box-shadow: 0 6px 18px rgba(20,16,43,.18); }
+.wait__ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255,191,0,.16); color: var(--gold); }
+.wait__txt { flex: 1; min-width: 0; }
+.wait__txt b { display: block; font-size: 15px; font-weight: 600; }
+.wait__txt span { display: block; margin-top: 2px; font-size: 13px; color: #b9b3d6; }
+.wait__go { flex: none; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--gold); color: var(--navy); font-weight: 700; font-size: 14px; cursor: pointer; }
+.wait__go:hover { filter: brightness(.95); }
+@media (max-width: 760px) {
+  .seats { gap: 8px; }
+  .seat { padding: 12px; gap: 8px; }
+  .seat__tag { display: none; }
+  .seat__name { font-size: 13px; }
+  .seat__main { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .seat__left-n { font-size: 32px; }
+  .seat__left-t { font-size: 11.5px; }
+  .seat__blocks { gap: 2px; }
+  .seat__blocks i { height: 8px; border-radius: 2px; }
+  .seat__foot { font-size: 11px; }
+  .wait { flex-wrap: wrap; }
+  .wait__go { width: 100%; }
 }

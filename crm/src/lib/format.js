@@ -18,3 +18,14 @@ export function formatShort(iso, now = new Date()) {
   const y = d.getFullYear() === now.getFullYear() ? '' : `.${d.getFullYear()}`
   return { date: `${pad(d.getDate())}.${pad(d.getMonth() + 1)}${y}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }
 }
+
+/** 27 000 000 → "27 mln", 1 500 000 → "1,5 mln", 450 000 → "450 ming". */
+export function formatMoney(v) {
+  const n = Number(v) || 0
+  if (n >= 1e6) return `${(Math.round(n / 1e5) / 10).toString().replace('.', ',')} mln`
+  if (n >= 1e3) return `${Math.round(n / 1e3)} ming`
+  return String(n)
+}
+/** To'liq summa: 27 000 000 */
+export const formatSom = (v) => String(Math.round(Number(v) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+export const formatUsd = (v) => `$${(Math.round((Number(v) || 0) * 100) / 100).toLocaleString('en-US')}`

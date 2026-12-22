@@ -10,6 +10,7 @@ process.env.CRM_ALLOWED_ORIGINS ||= 'http://localhost:5173'
 const routes = [
   { prefix: '/api/auth/', mod: await import('../netlify/functions/auth.mjs') },
   { prefix: '/api/leads', mod: await import('../netlify/functions/leads.mjs') },
+  { prefix: '/api/settings', mod: await import('../netlify/functions/settings.mjs') },
 ]
 
 if (process.env.SEED !== '0') await (await import('./seed.mjs')).seed()

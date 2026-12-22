@@ -1,4 +1,4 @@
-import { STATUSES, STATUS_LABEL, TARIFF_LABEL } from '../../shared/constants.js'
+import { STATUSES, STATUS_LABEL, TARIFF_LABEL, SIZE_LABEL, WHO_LABEL } from '../../shared/constants.js'
 import { formatPhoneView } from './format.js'
 
 // Aqcham ranglari va status ranglari (ARGB)
@@ -10,6 +10,9 @@ const STATUS_COLORS = {
   no_answer: ['FFFEF3C7', 'FF92400E'],
   negotiation: ['FFEDE9FE', 'FF6D28D9'],
   agreed: ['FFDCFCE7', 'FF15803D'],
+  payment: ['FFFEF3C7', 'FFB45309'],
+  sold: ['FFBBF7D0', 'FF166534'],
+  next_stream: ['FFE2E8F0', 'FF475569'],
   rejected: ['FFFEE2E2', 'FFB91C1C'],
 }
 const thin = { style: 'thin', color: { argb: 'FFE6E1F2' } }
@@ -39,10 +42,16 @@ export async function buildWorkbook(leads) {
     { key: 'tariff', width: 12 },
     { key: 'source', width: 14 },
     { key: 'campaign', width: 16 },
+    { key: 'creative', width: 22 },
+    { key: 'size', width: 14 },
+    { key: 'who', width: 18 },
+    { key: 'amount', width: 16 },
+    { key: 'reason', width: 22 },
+    { key: 'owner', width: 14 },
     { key: 'at', width: 18 },
     { key: 'comment', width: 46 },
   ]
-  ws.mergeCells('A1:I1')
+  ws.mergeCells('A1:O1')
   const title = ws.getCell('A1')
   title.value = `Aqcham CRM — Leadlar (${leads.length} ta)`
   title.font = { name: FONT, size: 16, bold: true, color: { argb: 'FFFFFFFF' } }
@@ -52,7 +61,7 @@ export async function buildWorkbook(leads) {
   ws.getRow(2).height = 6
 
   const head = ws.getRow(3)
-  head.values = ['№', 'Ism', 'Telefon', 'Status', 'Tarif', 'Manba', 'Kampaniya', 'Kelgan vaqt', 'Oxirgi izoh']
+  head.values = ['№', 'Ism', 'Telefon', 'Status', 'Tarif', 'Manba', 'Kampaniya', 'Kreativ', 'Xodimlar', 'Kim qatnashadi', 'Summa (so‘m)', 'Rad sababi', 'Operator', 'Kelgan vaqt', 'Oxirgi izoh']
   head.height = 26
   head.eachCell((c) => {
     c.font = { name: FONT, bold: true, color: { argb: 'FFFFFFFF' } }
@@ -70,6 +79,12 @@ export async function buildWorkbook(leads) {
       tariff: TARIFF_LABEL[l.tariff] || '—',
       source: l.utm?.source || l.source || '—',
       campaign: l.utm?.campaign || '—',
+      creative: l.creative || '—',
+      size: SIZE_LABEL[l.companySize] || '—',
+      who: WHO_LABEL[l.who] || '—',
+      amount: l.amount || null,
+      reason: l.rejectReason || '',
+      owner: l.owner || '',
       at: asLocalWallClock(l.createdAt),
       comment: l.lastComment?.text || '',
     })
@@ -77,18 +92,19 @@ export async function buildWorkbook(leads) {
     row.eachCell({ includeEmpty: true }, (c, col) => {
       c.font = { name: FONT, size: 11 }
       c.border = border
-      c.alignment = { vertical: 'middle', wrapText: col === 9, horizontal: [1, 3, 4, 5, 8].includes(col) ? 'center' : 'left' }
+      c.alignment = { vertical: 'middle', wrapText: col === 15, horizontal: [1, 3, 4, 5, 9, 13, 14].includes(col) ? 'center' : col === 11 ? 'right' : 'left' }
       if (i % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAF8FE' } }
     })
     const phone = row.getCell('phone')
     phone.numFmt = '@' // matn: "+998..." formulaga aylanmasin
     row.getCell('at').numFmt = 'dd.mm.yyyy hh:mm'
+    row.getCell('amount').numFmt = '#,##0'
     const [bg, fg] = STATUS_COLORS[l.status]
     const st = row.getCell('status')
     st.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } }
     st.font = { name: FONT, size: 11, bold: true, color: { argb: fg } }
   })
-  ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: 9 } }
+  ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: 15 } }
   ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
 
   // ---------- 2-varaq: Statistika ----------

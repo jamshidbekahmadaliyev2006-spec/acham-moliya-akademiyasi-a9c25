@@ -1,7 +1,7 @@
 // Lidlar bo'yicha biznes mantiq: tekshirish, yaratish, yangilash, o'chirish.
 import { randomUUID } from 'node:crypto'
 import { openStore, updateDocument } from './store.mjs'
-import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS } from '../../shared/constants.js'
+import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS } from '../../shared/constants.js'
 
 const DOC = 'leads'
 const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n)
@@ -31,6 +31,10 @@ export function parseNewLead(input) {
         campaign: clip(input.utm_campaign, LIMITS.utm),
       },
       lang: clip(input.lang, 5).toLowerCase() || 'uz',
+      // Reklama kreativi (landing havolasidagi utm_content) va saralash savollari — hammasi ixtiyoriy.
+      creative: clip(input.creative ?? input.utm_content, LIMITS.utm) || null,
+      companySize: SIZE_KEYS.includes(input.company_size ?? input.companySize) ? input.company_size ?? input.companySize : null,
+      who: WHO_KEYS.includes(input.who) ? input.who : null,
     },
   }
 }
@@ -72,10 +76,11 @@ export async function listLeads() {
   return leads.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
 }
 
-const FINAL_STATUSES = ['agreed', 'rejected']
 
 /**
- * patch: { status?, comment?, tariff?, nextContactAt? }
+ * patch: { status?, comment?, tariff?, nextContactAt?, amount?, rejectReason? }
+ * - amount: so'mdagi summa (null = o'chirish); rejectReason: rad etish sababi (faqat "Rad etdi" statusida saqlanadi);
+ * - operator (owner): lid bilan birinchi aloqa qilgan foydalanuvchi o'zi biriktiriladi;
  * - status o'zgarmasdan ham faqat izoh yozish mumkin (har bir qo'ng'iroq natijasi tarixda alohida qoladi);
  * - nextContactAt: ISO vaqt = keyingi aloqa eslatmasi, null = eslatmani o'chirish;
  * - "Kelishildi"/"Rad etdi" bo'lsa eslatma o'z-o'zidan o'chadi.
@@ -93,6 +98,15 @@ export async function updateLead(id, patch, by, now = new Date()) {
       next = d.toISOString()
     }
   }
+  let amount // undefined = tegilmaydi, null = o'chirish, son = summa
+  if (patch.amount !== undefined) {
+    if (patch.amount === null || patch.amount === '') amount = null
+    else {
+      amount = Math.round(Number(patch.amount))
+      if (!Number.isFinite(amount) || amount < 0 || amount > LIMITS.amount) return { error: 'Summa noto‘g‘ri', code: 400 }
+    }
+  }
+  const reason = patch.rejectReason === undefined ? undefined : clip(patch.rejectReason, LIMITS.reason)
   const comment = patch.comment === undefined ? undefined : clip(patch.comment, LIMITS.comment)
   const at = now.toISOString()
   const store = await openStore('crm')
@@ -103,6 +117,15 @@ export async function updateLead(id, patch, by, now = new Date()) {
     const prevNext = lead.nextContactAt || null
     if (patch.status !== undefined) lead.status = patch.status
     if (patch.tariff !== undefined) lead.tariff = patch.tariff
+    if (amount !== undefined) {
+      if (amount === null) delete lead.amount
+      else lead.amount = amount
+    }
+    if (reason !== undefined) {
+      if (reason) lead.rejectReason = reason
+      else delete lead.rejectReason
+    }
+    if (lead.status !== 'rejected') delete lead.rejectReason
 
     if (next !== undefined) {
       lead.nextContactAt = next
@@ -113,6 +136,7 @@ export async function updateLead(id, patch, by, now = new Date()) {
     const scheduled = lead.nextContactAt && lead.nextContactAt !== prevNext ? lead.nextContactAt : null
 
     const isContact = patch.status !== undefined || Boolean(comment)
+    if (isContact && !lead.owner && by && by !== 'sayt') lead.owner = by
     if (isContact || scheduled) {
       const entry = { at, by, from, to: lead.status, comment: comment || '', kind: isContact ? 'contact' : 'reminder' }
       if (scheduled) entry.next = scheduled

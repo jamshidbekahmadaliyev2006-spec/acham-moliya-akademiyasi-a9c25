@@ -31,13 +31,16 @@ const statuses = <StatusDef>[
   StatusDef('no_answer', 'Javob bermadi', Color(0xFFB45309)),
   StatusDef('negotiation', 'Muzokara', Color(0xFF7C3AED)),
   StatusDef('agreed', 'Kelishildi', Color(0xFF16A34A)),
+  StatusDef('payment', 'To‘lov kutilmoqda', Color(0xFFD97706)),
+  StatusDef('sold', 'Sotildi', Color(0xFF15803D)),
   StatusDef('rejected', 'Rad etdi', Color(0xFFDC2626)),
+  StatusDef('next_stream', 'Keyingi oqim', Color(0xFF64748B)),
 ];
 
 StatusDef statusOf(String key) => statuses.firstWhere((s) => s.key == key, orElse: () => statuses.first);
 
-const finalStatuses = ['agreed', 'rejected'];
-const talkedStatuses = ['called', 'negotiation', 'agreed', 'rejected'];
+const finalStatuses = ['agreed', 'sold', 'rejected', 'next_stream'];
+const talkedStatuses = ['called', 'negotiation', 'agreed', 'payment', 'sold', 'rejected', 'next_stream'];
 
 const tariffs = <String, String>{'standart': 'Standart', 'premium': 'Premium', 'vip': 'VIP'};
 

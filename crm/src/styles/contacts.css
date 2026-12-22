@@ -36,6 +36,7 @@
 .clist__item { --c: var(--purple); padding: 12px 14px; border-radius: 12px; background: #faf9fd; border-left: 4px solid var(--c); }
 .clist__item--new { --c: var(--s-new); } .clist__item--called { --c: var(--s-called); } .clist__item--no_answer { --c: var(--s-no_answer); }
 .clist__item--negotiation { --c: var(--s-negotiation); } .clist__item--agreed { --c: var(--s-agreed); } .clist__item--rejected { --c: var(--s-rejected); }
+.clist__item--payment { --c: var(--s-payment); } .clist__item--sold { --c: var(--s-sold); } .clist__item--next_stream { --c: var(--s-next_stream); }
 .clist__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .clist__head time { font-size: 12px; color: var(--muted); }
 .clist p { margin: 0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -141,3 +142,8 @@
 }
 .crow__next .muted { font-size: 13px; }
 @media (max-width: 1000px) { .crow__next:empty { display: none; } }
+
+.quick--tight { margin-top: 8px; }
+.field__input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 15px; }
+.field__input:focus { outline: 2px solid var(--purple); border-color: transparent; }
+.field__hint { font-size: 12px; font-weight: 400; color: var(--s-no_answer); }

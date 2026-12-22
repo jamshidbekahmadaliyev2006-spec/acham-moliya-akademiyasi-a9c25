@@ -27,7 +27,7 @@ class _StatsPageState extends State<StatsPage> {
     final items = from == null ? all : all.where((l) => !l.createdAt.isBefore(from)).toList();
     final total = items.length;
     final today = items.where((l) => sameDay(l.createdAt, now)).length;
-    final agreed = items.where((l) => l.status == 'agreed').length;
+    final agreed = items.where((l) => l.status == 'sold').length;
     final conversion = total == 0 ? 0.0 : (agreed / total * 1000).round() / 10;
     final fresh = items.where((l) => l.status == 'new').length;
     final noAnswer = items.where((l) => l.status == 'no_answer').length;
@@ -84,7 +84,7 @@ class _StatsPageState extends State<StatsPage> {
         physics: const NeverScrollableScrollPhysics(),
         children: [
           _kpiCard('Bugun', '$today', 'bugun kelgan arizalar', Brand.text),
-          _kpiCard('Kelishildi', '$agreed', '$conversion% konversiya', const Color(0xFF15803D)),
+          _kpiCard('Sotildi', '$agreed', '$conversion% konversiya', const Color(0xFF15803D)),
           _kpiCard('Hali tegilmagan', '$fresh', 'status: Yangi', statusOf('new').color),
           _kpiCard('Javob bermadi', '$noAnswer', 'qayta qo‘ng‘iroq kerak', statusOf('no_answer').color),
         ],

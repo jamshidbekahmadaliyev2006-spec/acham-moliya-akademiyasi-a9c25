@@ -15,6 +15,9 @@
   --s-negotiation: #7c3aed;
   --s-agreed: #16a34a;
   --s-rejected: #dc2626;
+  --s-payment: #d97706;
+  --s-sold: #15803d;
+  --s-next_stream: #64748b;
 }
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }

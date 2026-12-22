@@ -36,6 +36,8 @@
 .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; cursor: default; outline: none; }
 .col__val { font-size: 11px; font-weight: 600; color: var(--text); height: 16px; line-height: 16px; }
 .col__bar { width: 100%; max-width: 24px; background: var(--purple); border-radius: 4px 4px 0 0; transition: filter .12s; }
+.col__bar { position: relative; }
+.col__sub { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s-sold); border-radius: 0 0 0 0; }
 .col__bar.is-dim { background: #cdb8ff; }
 .col:hover .col__bar, .col:focus-visible .col__bar { filter: brightness(.85); }
 .cols__x { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
@@ -81,3 +83,28 @@
   .cols { grid-template-columns: 22px 1fr; gap: 6px; }
   .donut__ring { width: 180px; height: 180px; }
 }
+
+/* Yangi: sana oralig'i, jadvallar, sozlamalar */
+.seg--scroll { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg--scroll::-webkit-scrollbar { display: none; }
+.seg--scroll button { white-space: nowrap; }
+.seg .ic { vertical-align: -2px; }
+.daterange { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.daterange label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.daterange input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 14px; }
+.card--gap { margin-bottom: 14px; }
+.grid2--even { grid-template-columns: 1fr 1fr; }
+.grid3--gap { margin-top: 14px; }
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 10px 12px 10px 0; border-bottom: 1px solid #f1eef8; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl__good { font-weight: 700; color: var(--s-sold); }
+.grid-set { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 32px; }
+.setrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.field--inline { margin-top: 0; min-width: 96px; flex: 1; }
+.spendlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.spendlist li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1eef8; }
+.spendlist button { background: none; border: 0; padding: 0; color: var(--purple); font-size: 14px; }
+@media (max-width: 1000px) { .grid2--even, .grid-set { grid-template-columns: 1fr; } }

@@ -1,18 +1,20 @@
 // Aloqa (qo'ng'iroq) mantiqi: bog'langan vaqt, reaksiya vaqti, izohlar, eslatmalar, izohdan vaqtni ajratish.
 // Hamma narsa lid tarixidan (history) hisoblanadi — alohida maydonlar saqlanmaydi.
 
+import { TALKED_STATUSES } from '../../shared/constants.js'
+
 export const REMIND_BEFORE_MS = 10 * 60_000 // eslatma: aloqa vaqtidan 10 daqiqa oldin
 
 const pad = (n) => String(n).padStart(2, '0')
 
 /** Menejer qilgan aloqalar (sayt yozuvlari va faqat-eslatma yozuvlari hisobga olinmaydi). */
-export const contactsOf = (lead) => lead.history.filter((h) => h.by !== 'sayt' && h.kind !== 'reminder')
+export const contactsOf = (lead) => (lead.history || []).filter((h) => h.by !== 'sayt' && h.kind !== 'reminder')
 
 /** Izohlar, eng yangisi birinchi. */
 export const commentsOf = (lead) => contactsOf(lead).filter((h) => h.comment).slice().reverse()
 
 /** Mijoz bilan haqiqatan gaplashilgan statuslar. "Yangi" va "Javob bermadi" — gaplashilmagan. */
-export const TALKED = ['called', 'negotiation', 'agreed', 'rejected']
+export const TALKED = TALKED_STATUSES
 
 /**
  * talkedAt — mijoz bilan BIRINCHI marta gaplashilgan paytda yozilgan izoh/status vaqti ("bog'langan vaqt").

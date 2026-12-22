@@ -62,3 +62,21 @@ export function useNow(everyMs = 15_000) {
   }, [everyMs])
   return now
 }
+
+/** Sozlamalar (joylar soni, reklama xarajati): lidlar bilan birga jim yangilanadi. */
+export function useSettings(intervalMs = 15_000) {
+  const [settings, setSettings] = useState(null)
+  const load = useCallback(async () => {
+    try {
+      setSettings((await api.settings()).settings)
+    } catch {
+      /* keyingi urinishda qayta olinadi */
+    }
+  }, [])
+  useEffect(() => {
+    load()
+    const t = setInterval(() => document.visibilityState === 'visible' && load(), intervalMs)
+    return () => clearInterval(t)
+  }, [load, intervalMs])
+  return { settings, setSettings, reloadSettings: load }
+}

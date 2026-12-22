@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { BellRing, CalendarClock, X } from 'lucide-react'
-import { STATUSES, TARIFFS } from '../../shared/constants.js'
+import { STATUSES, TARIFFS, FINAL_STATUSES, QUICK_COMMENTS, REJECT_REASONS } from '../../shared/constants.js'
 import { api } from '../lib/api.js'
 import { formatWhen, fromLocalInput, parseWhen, REMIND_BEFORE_MS, toLocalInput } from '../lib/contacts.js'
 import Modal from './Modal.jsx'
 
-const FINAL = ['agreed', 'rejected']
+const FINAL = FINAL_STATUSES
+const MONEY_STATUSES = ['agreed', 'payment', 'sold']
+const groupDigits = (v) => v.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
 /** Tez tanlash tugmalari: aniq mahalliy vaqt qaytaradi. */
 function quickOptions(now = new Date()) {
@@ -22,6 +24,8 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
   const [status, setStatus] = useState(lead.status)
   const [tariff, setTariff] = useState(lead.tariff || '')
   const [comment, setComment] = useState('')
+  const [amount, setAmount] = useState(lead.amount ? groupDigits(String(lead.amount)) : '')
+  const [reason, setReason] = useState(lead.rejectReason || '')
   // Eski eslatma faqat hali kelajakda bo'lsagina saqlanadi; o'tib ketgan bo'lsa u bajarilgan hisoblanadi.
   const keep = lead.nextContactAt && +new Date(lead.nextContactAt) > Date.now() + REMIND_BEFORE_MS
   const [next, setNext] = useState(keep ? toLocalInput(lead.nextContactAt) : '')
@@ -43,6 +47,10 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
       setAuto(Boolean(d))
     }
   }
+  function quickComment(q) {
+    onComment(comment.trim() ? `${comment.trim()}. ${q.text}` : q.text)
+    if (q.status) setStatus(q.status)
+  }
   const pickNext = (v, isAuto = false) => { setNext(v); setTouched(true); setAuto(isAuto) }
 
   async function save() {
@@ -50,6 +58,8 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
     try {
       const patch = { status, tariff: tariff || null, nextContactAt: final ? null : fromLocalInput(next) }
       if (comment.trim()) patch.comment = comment.trim()
+      if (MONEY_STATUSES.includes(status)) patch.amount = amount ? Number(amount.replace(/\D/g, '')) : null
+      if (status === 'rejected') patch.rejectReason = reason || null
       onSaved((await api.updateLead(lead.id, patch)).lead)
       onClose()
     } catch (e) {
@@ -80,6 +90,30 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
         Izoh
         <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => onComment(e.target.value)} />
       </label>
+      <div className="quick quick--tight">
+        {QUICK_COMMENTS.map((q) => (
+          <button type="button" key={q.text} className="quick__btn" onClick={() => quickComment(q)}>{q.text}</button>
+        ))}
+      </div>
+
+      {status === 'rejected' && (
+        <div className="field">
+          <span>Rad etish sababi</span>
+          <div className="quick">
+            {REJECT_REASONS.map((r) => (
+              <button type="button" key={r} className={`quick__btn ${reason === r ? 'is-active' : ''}`} onClick={() => setReason(reason === r ? '' : r)}>{r}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {MONEY_STATUSES.includes(status) && (
+        <label className="field">
+          Summa (so‘m)
+          <input className="field__input" inputMode="numeric" placeholder="Masalan: 5 000 000" value={amount} onChange={(e) => setAmount(groupDigits(e.target.value))} />
+          {status === 'sold' && !amount && <span className="field__hint">Summa kiritilmasa tushum statistikaga qo‘shilmaydi</span>}
+        </label>
+      )}
 
       {!final && (
         <div className="field">
