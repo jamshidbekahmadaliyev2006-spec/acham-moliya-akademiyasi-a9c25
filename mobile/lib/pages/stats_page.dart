@@ -346,7 +346,7 @@ class _StatsPageState extends State<StatsPage> {
                   for (final c in creativeRows)
                     _tblRow([c.key.isEmpty ? 'Belgilanmagan' : c.key, '${c.value[0]}', '${c.value[1]}', c.value[2] > 0 ? formatMoney(c.value[2]) : '—']),
                 ])
-              : const Text('Kreativ hali kelmagan. Reklama havolasiga ?utm_content=reel-01 qo‘shsangiz, ariza qaysi videodan kelgani shu yerda ko‘rinadi.', style: TextStyle(color: Brand.muted, fontSize: 13)),
+              : const Text('Kreativ hali kelmagan. Reklama havolasiga e’lon ID’si (?ad_id={{ad.id}}) qo‘shilsa, ariza qaysi e’londan kelgani shu yerda ko‘rinadi.', style: TextStyle(color: Brand.muted, fontSize: 13)),
         ),
         const SizedBox(height: 12),
         _section(

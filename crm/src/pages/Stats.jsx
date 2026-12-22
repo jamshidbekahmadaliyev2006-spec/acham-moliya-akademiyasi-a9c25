@@ -214,7 +214,7 @@ export default function Stats() {
                     </table>
                   </div>
                 ) : (
-                  <p className="muted">Kreativ hali kelmagan. Reklama havolasiga <b>?utm_content=reel-01</b> qo‘shsangiz, ariza qaysi videodan kelgani shu yerda ko‘rinadi.</p>
+                  <p className="muted">Kreativ hali kelmagan. Reklama havolasiga Facebook e’lon ID’si (<b>?ad_id={'{{ad.id}}'}</b>) qo‘shilsa, ariza qaysi e’londan kelgani shu yerda ko‘rinadi.</p>
                 )}
               </Card>
 
