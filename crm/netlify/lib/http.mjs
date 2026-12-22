@@ -23,11 +23,14 @@ export function clientIp(req, context) {
   return context?.ip || req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 }
 
+/** Landing manzili doim ruxsat etilgan (env sozlanmagan bo'lsa ham ariza o'tadi). */
+const DEFAULT_ORIGINS = ['https://aqcham-moliya-akademiyasi.netlify.app']
+
 /** CRM_ALLOWED_ORIGINS ro'yxatidagi manzildan kelgan so'rovga CORS sarlavhalari. */
 export function corsHeaders(req) {
   const origin = req.headers.get('origin')
   if (!origin) return {}
-  const allowed = env('CRM_ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean)
+  const allowed = [...DEFAULT_ORIGINS, ...env('CRM_ALLOWED_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean)]
   if (!allowed.includes(origin)) return {}
   return {
     'access-control-allow-origin': origin,
