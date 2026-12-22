@@ -89,4 +89,29 @@ class Api {
     if (t == null) throw ApiException(401, 'Kirish talab etiladi');
     await _send('DELETE', '/api/leads/$id', token: t);
   }
+
+  static Map<String, double> _spendOf(Map<String, dynamic> data) {
+    final raw = (data['settings'] is Map ? (data['settings'] as Map)['spend'] : null);
+    final out = <String, double>{};
+    if (raw is Map) {
+      raw.forEach((k, v) {
+        if (v is num) out['$k'] = v.toDouble();
+      });
+    }
+    return out;
+  }
+
+  /// Reklama xarajatlari: { 'YYYY-MM-DD': USD }.
+  static Future<Map<String, double>> spend() async {
+    final t = await token();
+    if (t == null) throw ApiException(401, 'Kirish talab etiladi');
+    return _spendOf(await _send('GET', '/api/settings', token: t));
+  }
+
+  /// Bir kunlik xarajatni saqlaydi ([amount] null — o'chiradi).
+  static Future<Map<String, double>> saveSpend(String day, double? amount) async {
+    final t = await token();
+    if (t == null) throw ApiException(401, 'Kirish talab etiladi');
+    return _spendOf(await _send('PUT', '/api/settings', body: {'spend': {'day': day, 'amount': amount}}, token: t));
+  }
 }

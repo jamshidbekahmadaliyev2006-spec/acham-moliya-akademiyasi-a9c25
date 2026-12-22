@@ -77,6 +77,26 @@ String formatSum(int n) {
   return b.toString();
 }
 
+/// 27 000 000 → "27 mln", 1 500 000 → "1,5 mln", 450 000 → "450 ming".
+String formatMoney(num v) {
+  final n = v.toDouble();
+  if (n >= 1e6) {
+    final x = (n / 1e5).round() / 10;
+    final t = x == x.roundToDouble() ? x.toInt().toString() : x.toString();
+    return '${t.replaceAll('.', ',')} mln';
+  }
+  if (n >= 1e3) return '${(n / 1e3).round()} ming';
+  return n.round().toString();
+}
+
+String formatUsd(num v) {
+  final r = (v * 100).round() / 100;
+  if (r == r.roundToDouble()) return '\$${formatSum(r.toInt()).replaceAll(' ', ',')}';
+  return '\$$r';
+}
+
+String dayKey(DateTime d) => '${d.year}-${two(d.month)}-${two(d.day)}';
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 DateTime? _date(dynamic v) => v is String && v.isNotEmpty ? DateTime.tryParse(v)?.toLocal() : null;
@@ -101,7 +121,7 @@ class HistoryEntry {
 
 class Lead {
   final String id, name, phone, tariff, source, campaign, lang, status, lastComment, nextContactNote;
-  final String creative, companySize, who, rejectReason;
+  final String creative, companySize, who, rejectReason, owner;
   final int? amount;
   final DateTime createdAt;
   final int repeatCount;
@@ -127,6 +147,7 @@ class Lead {
     this.companySize = '',
     this.who = '',
     this.rejectReason = '',
+    this.owner = '',
     this.amount,
   });
 
@@ -149,6 +170,7 @@ class Lead {
         companySize: _str(j['companySize']),
         who: _str(j['who']),
         rejectReason: _str(j['rejectReason']),
+        owner: _str(j['owner']),
         amount: j['amount'] is num ? (j['amount'] as num).toInt() : null,
       );
 
