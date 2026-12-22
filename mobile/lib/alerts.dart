@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'core.dart';
+import 'recorder.dart';
 
 final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
@@ -115,6 +116,7 @@ class Watcher {
       }
       final leads = await Api.leads(tok: tok);
       await check(leads);
+      await Recorder.sync(leads); // qo'ng'iroq yozuvlari fonda o'zi yuklanadi
     } on ApiException catch (e) {
       if (e.unauthorized) await onSignedOut();
     } catch (_) {

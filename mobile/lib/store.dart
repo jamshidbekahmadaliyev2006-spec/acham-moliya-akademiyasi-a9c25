@@ -22,6 +22,7 @@ class Store extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     refresh();
     _startTimer();
+    unawaited(Recorder.askPermission()); // ruxsat bir marta so'raladi
     unawaited(Recorder.syncSoon(() => leads));
   }
 
