@@ -20,6 +20,11 @@ class CrmApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Telefon shrifti katta qilingan bo‘lsa ham yozuvlar tushib ketmasin: masshtab 1.1 dan oshmaydi.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: MediaQuery.of(context).textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.1)),
+        child: child ?? const SizedBox.shrink(),
+      ),
       title: 'Aqcham CRM',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

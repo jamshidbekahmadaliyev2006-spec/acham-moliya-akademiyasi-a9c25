@@ -15,7 +15,7 @@ import 'core.dart';
 
 final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-const _serviceChannel = AndroidNotificationChannel('crm_service', 'Kuzatuv', description: 'CRM fonda ishlab turibdi', importance: Importance.low);
+const _serviceChannel = AndroidNotificationChannel('crm_service_v2', 'Kuzatuv (jim)', description: 'CRM fonda ishlab turibdi — ovozsiz, status panelda belgi ko‘rinmaydi', importance: Importance.min, playSound: false, enableVibration: false, showBadge: false);
 const _alertChannel = AndroidNotificationChannel(
   'crm_alerts_v2',
   'Ariza va eslatmalar (ovozli)',

@@ -187,7 +187,7 @@ class LeadTile extends StatelessWidget {
               ),
               onPressed: () => launchUrl(Uri(scheme: 'tel', path: lead.phone)),
               icon: const Icon(Icons.phone_outlined, size: 18),
-              label: const Text('Qo‘ng‘iroq', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Qo‘ng‘iroq', maxLines: 1, softWrap: false, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
             ),
           ),
           const SizedBox(width: 8),
