@@ -168,12 +168,12 @@ test('mobil ilova: device login token beradi, Bearer bilan o‘qish/yozish ishla
 })
 
 test('yangi maydonlar: kreativ, saralash savollari, summa, rad sababi, operator', async () => {
-  const pub = await call(leads, '/api/leads', { method: 'POST', body: { name: 'Sardor Test', phone: '901234567', utm_content: 'reel-02 Oylik foyda', company_size: '20-40', who: 'ozim', tariff: 'vip' }, ip: '5.5.5.1' })
+  const pub = await call(leads, '/api/leads', { method: 'POST', body: { name: 'Sardor Test', phone: '901234567', utm_content: 'reel-02 Oylik foyda', company_size: '6-20', who: 'ozim', tariff: 'vip' }, ip: '5.5.5.1' })
   assert.equal(pub.status, 201)
   const cookie = await login('5.5.5.2')
   const [lead] = (await (await call(leads, '/api/leads', { headers: { cookie } })).json()).leads
   assert.equal(lead.creative, 'reel-02 Oylik foyda')
-  assert.equal(lead.companySize, '20-40')
+  assert.equal(lead.companySize, '6-20')
   assert.equal(lead.who, 'ozim')
   // noto'g'ri saralash qiymati e'tiborga olinmaydi
   await call(leads, '/api/leads', { method: 'POST', body: { name: 'Bekzod Test', phone: '907654321', company_size: '999', who: 'x' }, ip: '5.5.5.3' })

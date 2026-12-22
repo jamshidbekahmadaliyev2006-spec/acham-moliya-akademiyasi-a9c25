@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto'
 const NAMES = ['Aziza Karimova', 'Bobur Yusupov', 'Dilnoza Rahimova', 'Sardor Aliyev', 'Madina Tursunova', 'Jasur Ergashev', 'Nodira Saidova', 'Otabek Qodirov', 'Shahlo Mirzayeva', 'Rustam Hasanov', 'Zilola Abdullayeva', 'Anvar Sobirov']
 const STATUS = ['new', 'new', 'sold', 'called', 'no_answer', 'negotiation', 'payment', 'rejected', 'sold', 'new', 'next_stream', 'sold']
 const CREATIVES = ['reel-02 Oylik foydangiz', 'reel-04 Nega bu kurs', 'reel-07 Excelda 8 ta fayl', null]
-const SIZES = ['20-40', '40-60', '1-20', '60+']
-const WHOS = ['ozim', 'ozim_va_xodim', 'xodim', 'boshqa']
+const SIZES = ['6-20', '21-50', '1-5', '50+']
+const WHOS = ['ozim', 'ozim_va_moliyachi', 'xodim']
 const REASONS = ['Narx qimmat', 'Vaqti to‘g‘ri kelmadi']
 const PRICE = { standart: 5_000_000, premium: 11_000_000, vip: 27_000_000 }
 const TARIFFS = ['standart', 'premium', 'vip', null]
