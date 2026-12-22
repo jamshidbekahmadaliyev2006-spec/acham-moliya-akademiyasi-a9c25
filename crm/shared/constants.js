@@ -2,23 +2,30 @@
 
 export const STATUSES = [
   { key: 'new', label: 'Yangi' },
-  { key: 'called', label: "Qo'ng'iroq qilindi" },
-  { key: 'no_answer', label: 'Javob bermadi' },
+  { key: 'no_answer', label: 'Qayta aloqa' },
   { key: 'negotiation', label: 'Muzokara' },
-  { key: 'agreed', label: 'Kelishildi' },
   { key: 'payment', label: 'To‘lov kutilmoqda' },
   { key: 'sold', label: 'Sotildi' },
   { key: 'rejected', label: 'Rad etdi' },
   { key: 'next_stream', label: 'Keyingi oqim' },
 ]
 /** Yakuniy statuslar: keyingi aloqa eslatmasi kerak emas, o'z-o'zidan o'chadi. */
-export const FINAL_STATUSES = ['agreed', 'sold', 'rejected', 'next_stream']
-/** "Mijoz bilan gaplashilgan" hisoblanadigan statuslar (Yangi va Javob bermadi — yo'q). */
-export const TALKED_STATUSES = ['called', 'negotiation', 'agreed', 'payment', 'sold', 'rejected', 'next_stream']
+export const FINAL_STATUSES = ['sold', 'rejected', 'next_stream']
+/** Eski statuslar: "Qo'ng'iroq qilindi" → Qayta aloqa, "Kelishildi" → To'lov kutilmoqda (ma'lumotlar o'qilganda o'zi almashadi). */
+export const LEGACY_STATUS = { called: 'no_answer', agreed: 'payment' }
+export const fixStatus = (k) => LEGACY_STATUS[k] || k
+export function normalizeLead(l) {
+  if (!l) return l
+  const status = fixStatus(l.status)
+  const hist = Array.isArray(l.history) ? l.history.map((h) => ({ ...h, from: fixStatus(h.from), to: fixStatus(h.to) })) : l.history
+  return { ...l, status, history: hist }
+}
+/** Birinchi aloqa qilingan (Yangi emas) hisoblanadigan statuslar. */
+export const TALKED_STATUSES = ['no_answer', 'negotiation', 'payment', 'sold', 'rejected', 'next_stream']
 /** Voronka: lid shu statuslardan biriga yetgan bo'lsa, tegishli bosqichdan o'tgan hisoblanadi. */
 export const FUNNEL_REACHED = {
   contacted: TALKED_STATUSES,
-  negotiation: ['negotiation', 'agreed', 'payment', 'sold'],
+  negotiation: ['negotiation', 'payment', 'sold'],
   payment: ['payment', 'sold'],
   sold: ['sold'],
 }
@@ -66,7 +73,9 @@ export const REJECT_REASONS = ['Narx qimmat', 'Vaqti to‘g‘ri kelmadi', 'Qizi
 /** Tezkor izohlar: bosilsa izohga yoziladi; `status` bo'lsa shu status ham tanlanadi. */
 export const QUICK_COMMENTS = [
   { text: 'Ko‘tarmadi', status: 'no_answer' },
-  { text: 'Band, keyin qo‘ng‘iroq qiling' },
+  { text: 'Telefon o‘chiq', status: 'no_answer' },
+  { text: 'O‘zim qo‘ng‘iroq qilaman, dedi', status: 'no_answer' },
+  { text: 'Band, keyin qo‘ng‘iroq qiling', status: 'no_answer' },
   { text: 'Narx so‘radi' },
   { text: 'O‘ylab ko‘radi' },
   { text: 'Telegram yubordim' },
@@ -80,10 +89,8 @@ export const LIMITS = { name: 60, comment: 1000, source: 40, utm: 100, reason: 6
 // Status ranglari — butun ilovada (filtrlar, kartochkalar, diagrammalar, Excel) bir xil ma'noni beradi.
 export const STATUS_COLOR = {
   new: '#2563eb',
-  called: '#0d9488',
   no_answer: '#b45309',
   negotiation: '#7c3aed',
-  agreed: '#16a34a',
   payment: '#d97706',
   sold: '#15803d',
   rejected: '#dc2626',

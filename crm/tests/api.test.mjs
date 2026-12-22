@@ -95,15 +95,15 @@ test('status o‘zgartirish, izoh, CSRF himoyasi, o‘chirish', async () => {
   const { leads: list } = await (await call(leads, '/api/leads', { headers: { cookie } })).json()
   const id = list[0].id
 
-  const noCsrf = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'called' }, headers: { cookie } })
+  const noCsrf = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'no_answer' }, headers: { cookie } })
   assert.equal(noCsrf.status, 403)
 
   const bad = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'nope' }, headers: write(cookie) })
   assert.equal(bad.status, 400)
 
-  const ok = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'called', comment: 'Ertaga qo‘ng‘iroq' }, headers: write(cookie) })
+  const ok = await call(leads, `/api/leads/${id}`, { method: 'PATCH', body: { status: 'no_answer', comment: 'Ertaga qo‘ng‘iroq' }, headers: write(cookie) })
   const { lead } = await ok.json()
-  assert.equal(lead.status, 'called')
+  assert.equal(lead.status, 'no_answer')
   assert.equal(lead.lastComment.text, 'Ertaga qo‘ng‘iroq')
   assert.equal(lead.history.at(-1).from, 'new')
 
@@ -148,7 +148,7 @@ test('bir necha qo‘ng‘iroq: izohlar statussiz ham tarixda saqlanadi, eslatma
   assert.equal((await patch(id, { nextContactAt: 'ertaga' })).status, 400)
 
   // yakuniy status eslatmani o'chiradi
-  r = await (await patch(id, { status: 'agreed', comment: 'To‘lov qildi' })).json()
+  r = await (await patch(id, { status: 'sold', comment: 'To‘lov qildi' })).json()
   assert.equal(r.lead.nextContactAt, undefined)
 })
 
@@ -163,7 +163,7 @@ test('mobil ilova: device login token beradi, Bearer bilan o‘qish/yozish ishla
   assert.equal((await call(leads, '/api/leads', { headers: { authorization: 'Bearer yaroqsiz.token.x' } })).status, 401)
   await call(leads, '/api/leads', { method: 'POST', body: { name: 'Ali Valiyev', phone: '+998901234567' } })
   const list = await (await call(leads, '/api/leads', { headers: bearer })).json()
-  const patch = await call(leads, `/api/leads/${list.leads[0].id}`, { method: 'PATCH', body: { status: 'called', comment: 'gaplashdik' }, headers: bearer })
+  const patch = await call(leads, `/api/leads/${list.leads[0].id}`, { method: 'PATCH', body: { status: 'no_answer', comment: 'gaplashdik' }, headers: bearer })
   assert.equal(patch.status, 200)
 })
 

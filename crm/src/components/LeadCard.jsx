@@ -42,7 +42,7 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onComments, o
           {lead.creative && <span className="tag">Kreativ: {lead.creative}</span>}
           {lead.companySize && <span className="tag">{SIZE_LABEL[lead.companySize] || lead.companySize}</span>}
           {lead.who && <span className="tag">{WHO_LABEL[lead.who] || lead.who}</span>}
-          {lead.amount > 0 && ['agreed', 'payment', 'sold'].includes(lead.status) && <span className="tag tag--money">{formatMoney(lead.amount)} so‘m</span>}
+          {lead.amount > 0 && ['payment', 'sold'].includes(lead.status) && <span className="tag tag--money">{formatMoney(lead.amount)} so‘m</span>}
           {lead.status === 'rejected' && lead.rejectReason && <span className="tag tag--bad">Sabab: {lead.rejectReason}</span>}
           {lead.owner && <span className="tag">Operator: {lead.owner}</span>}
           {info.count > 0 && <span className="tag">{info.count} urinish</span>}
@@ -55,8 +55,8 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onComments, o
               <dd>{formatDateTime(info.talkedAt)} <span className={`react react--${reactionTone(info.reactionMs)}`}>{formatDuration(info.reactionMs)} ichida</span></dd>
             ) : (
               <dd className="times__wait">
-                Hali gaplashilmagan · {formatDuration(info.waitingMs)} kutmoqda
-                {info.noAnswer > 0 && <span className="muted"> · {info.noAnswer} marta javob bermadi</span>}
+                Hali aloqa qilinmagan · {formatDuration(info.waitingMs)} kutmoqda
+                {info.noAnswer > 0 && <span className="muted"> · {info.noAnswer} marta qayta aloqa</span>}
               </dd>
             )}
           </div>

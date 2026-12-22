@@ -19,9 +19,9 @@ function Point({ label, at, tone }) {
   )
 }
 
-/** Bitta lid: Kelgan → Gaplashilgan. Birinchi qarashda: yashil = gaplashilgan, sariq = javob bermadi, ko'k = hali tegilmagan. */
+/** Bitta lid: Kelgan → Aloqa qilindi. Yashil = aloqa qilingan, ko'k = hali tegilmagan. */
 function Row({ lead, info, rem, now, onResult, onHistory }) {
-  const state = info.talkedAt ? 'talked' : info.noAnswer ? 'tried' : 'fresh'
+  const state = !info.talkedAt ? 'fresh' : lead.status === 'no_answer' ? 'tried' : 'talked'
   return (
     <div className={`crow crow--${state}`}>
       <div className="crow__lead">
@@ -39,12 +39,12 @@ function Row({ lead, info, rem, now, onResult, onHistory }) {
           )}
         </div>
         {info.talkedAt ? (
-          <Point label="Gaplashildi" at={info.talkedAt} tone="ok" />
+          <Point label="Aloqa qilindi" at={info.talkedAt} tone="ok" />
         ) : (
           <div className={`pt pt--${state === 'tried' ? 'tried' : 'wait'}`}>
-            <small>Gaplashilmagan</small>
+            <small>Aloqa qilinmagan</small>
             <b>{state === 'tried' ? <><PhoneMissed size={15} /> {info.noAnswer} marta</> : 'Kutmoqda'}</b>
-            <span>{state === 'tried' ? 'javob bermadi' : 'hali tegilmagan'}</span>
+            <span>{state === 'tried' ? 'qayta aloqa' : 'hali tegilmagan'}</span>
           </div>
         )}
       </div>
@@ -105,8 +105,8 @@ export default function Contacts() {
           </div>
 
           <p className="legend">
-            <span><i className="dot dot--talked" /> gaplashilgan</span>
-            <span><i className="dot dot--tried" /> javob bermadi</span>
+            <span><i className="dot dot--talked" /> aloqa qilingan</span>
+            <span><i className="dot dot--tried" /> qayta aloqa</span>
             <span><i className="dot dot--fresh" /> hali tegilmagan</span>
           </p>
 

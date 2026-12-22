@@ -5,35 +5,36 @@ import { commentsOf, contactInfo, formatDuration, parseWhen, reminderState, REMI
 const lead = (history, extra = {}) => ({ id: '1', createdAt: '2026-12-20T10:00:00.000Z', history, ...extra })
 const H = (at, o = {}) => ({ at, by: '911440588', from: 'new', to: 'no_answer', comment: '', ...o })
 
-test('bog‘langan vaqt: javob bermagan urinish emas, haqiqiy gaplashilgan paytdagi izoh vaqti olinadi', () => {
+test('birinchi aloqa vaqti: menejer birinchi marta aloqa qilgan paytdagi yozuv (Qayta aloqa ham hisobga kiradi)', () => {
   const l = lead([
     { at: '2026-12-20T10:00:00.000Z', by: 'sayt', from: null, to: 'new', comment: '' },
     { at: '2026-12-20T10:05:00.000Z', by: 'sayt', from: 'new', to: 'new', comment: 'Qayta ariza qoldirdi' },
     H('2026-12-20T10:40:00.000Z', { to: 'no_answer', comment: 'Javob bermadi', kind: 'contact' }),
     H('2026-12-20T11:00:00.000Z', { to: 'no_answer', kind: 'reminder', next: '2026-12-21T15:00:00.000Z' }),
     H('2026-12-21T15:02:00.000Z', { from: 'no_answer', to: 'negotiation', comment: 'Gaplashdik, narxni so‘radi', kind: 'contact' }),
-    H('2026-12-21T16:00:00.000Z', { from: 'negotiation', to: 'agreed', comment: 'To‘lov qildi', kind: 'contact' }),
+    H('2026-12-21T16:00:00.000Z', { from: 'negotiation', to: 'payment', comment: 'To‘lov qildi', kind: 'contact' }),
   ])
   const c = contactInfo(l, +new Date('2026-12-22T00:00:00Z'))
   assert.equal(c.count, 3)
   assert.equal(c.noAnswer, 1)
-  assert.equal(c.talkedAt, '2026-12-21T15:02:00.000Z') // 10:40 dagi "javob bermadi" emas
-  assert.equal(c.reactionMs, +new Date('2026-12-21T15:02:00Z') - +new Date('2026-12-20T10:00:00Z'))
+  assert.equal(c.talkedAt, '2026-12-20T10:40:00.000Z')
+  assert.equal(c.reactionMs, 40 * 60_000)
   assert.equal(c.waitingMs, null)
   assert.deepEqual(commentsOf(l).map((h) => h.comment), ['To‘lov qildi', 'Gaplashdik, narxni so‘radi', 'Javob bermadi'])
 })
 
-test('gaplashilmagan lid: faqat javob bermagan urinishlar — kutish vaqti hisoblanadi', () => {
+test('qayta aloqa urinishlari: birinchi urinish — javob vaqti, urinishlar soni sanaladi; tegilmagan lid kutadi', () => {
   const l = lead([
     { at: '2026-12-20T10:00:00.000Z', by: 'sayt', from: null, to: 'new', comment: '' },
     H('2026-12-20T11:00:00.000Z', { to: 'no_answer', comment: 'Ko‘tarmadi', kind: 'contact' }),
     H('2026-12-20T11:30:00.000Z', { from: 'no_answer', to: 'no_answer', comment: 'Yana ko‘tarmadi', kind: 'contact' }),
   ])
   const c = contactInfo(l, +new Date('2026-12-20T12:30:00Z'))
-  assert.equal(c.talkedAt, null)
+  assert.equal(c.talkedAt, '2026-12-20T11:00:00.000Z')
+  assert.equal(c.reactionMs, 60 * 60_000)
   assert.equal(c.noAnswer, 2)
-  assert.equal(c.waitingMs, 150 * 60_000)
-  assert.equal(formatDuration(c.waitingMs), '2 soat 30 daq')
+  assert.equal(c.waitingMs, null)
+  assert.equal(formatDuration(c.reactionMs), '1 soat')
   // hech kim tegmagan lid
   const fresh = contactInfo(lead([{ at: '2026-12-20T10:00:00.000Z', by: 'sayt', from: null, to: 'new', comment: '' }]), +new Date('2026-12-20T10:20:00Z'))
   assert.equal(fresh.count, 0)

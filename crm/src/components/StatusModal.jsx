@@ -6,7 +6,7 @@ import { formatWhen, fromLocalInput, parseWhen, REMIND_BEFORE_MS, toLocalInput }
 import Modal from './Modal.jsx'
 
 const FINAL = FINAL_STATUSES
-const MONEY_STATUSES = ['agreed', 'payment', 'sold']
+const MONEY_STATUSES = ['payment', 'sold']
 const groupDigits = (v) => v.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
 /** Tez tanlash tugmalari: aniq mahalliy vaqt qaytaradi. */
@@ -18,6 +18,47 @@ function quickOptions(now = new Date()) {
     { label: 'Ertaga 10:00', date: at(1, 10) },
     { label: 'Ertaga 20:00', date: at(1, 20) },
   ].filter((o) => +o.date > +now + 60_000)
+}
+
+const WD = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan']
+const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
+const TIMES = Array.from({ length: 26 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** O'zimizning sana/vaqt tanlagich: telefon tizimining qora oynasi o'rniga — kunlar va soatlar tugmalari. */
+function WhenPicker({ value, onChange }) {
+  const days = useMemo(() => {
+    const t = new Date()
+    return Array.from({ length: 10 }, (_, i) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + i))
+  }, [])
+  const [day, time] = value ? value.split('T') : ['', '']
+  const pickDay = (d) => onChange(`${ymd(d)}T${time || '10:00'}`)
+  const pickTime = (t) => onChange(`${day || ymd(days[0])}T${t}`)
+  const nowMs = Date.now()
+  return (
+    <div className="wp">
+      <div className="wp__days">
+        {days.map((d, i) => {
+          const k = ymd(d)
+          return (
+            <button type="button" key={k} className={`wp__day ${k === day ? 'is-active' : ''}`} onClick={() => pickDay(d)}>
+              <small>{i === 0 ? 'Bugun' : i === 1 ? 'Ertaga' : WD[d.getDay()]}</small>
+              <b>{d.getDate()}</b>
+              <small>{MON[d.getMonth()]}</small>
+            </button>
+          )
+        })}
+      </div>
+      <div className="wp__times">
+        {TIMES.map((t) => {
+          const dis = day && +new Date(`${day}T${t}`) < nowMs
+          return (
+            <button type="button" key={t} disabled={dis} className={`wp__time ${t === time ? 'is-active' : ''}`} onClick={() => pickTime(t)}>{t}</button>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 export default function StatusModal({ lead, onClose, onSaved, onError }) {
@@ -123,22 +164,20 @@ export default function StatusModal({ lead, onClose, onSaved, onError }) {
               <button type="button" key={o.label} className={`quick__btn ${next === toLocalInput(o.date.toISOString()) ? 'is-active' : ''}`} onClick={() => pickNext(toLocalInput(o.date.toISOString()))}>{o.label}</button>
             ))}
           </div>
-          <div className="when">
-            <input type="datetime-local" value={next} onChange={(e) => pickNext(e.target.value)} />
-            {next && <button type="button" className="icon-btn" onClick={() => pickNext('')} aria-label="Eslatmani olib tashlash"><X size={16} /></button>}
-          </div>
+          <WhenPicker value={next} onChange={pickNext} />
+          {next && <button type="button" className="wp__clear" onClick={() => pickNext('')}><X size={14} /> Eslatmani olib tashlash</button>}
           {past && <div className="field__err">Vaqt o‘tib ketgan</div>}
           {next && !past && <div className="field__ok"><BellRing size={14} className="ic" /> <b>{formatWhen(fromLocalInput(next))}</b></div>}
         </div>
       )}
 
-      <label className="field">
-        Tarif
-        <select value={tariff} onChange={(e) => setTariff(e.target.value)}>
-          <option value="">Tanlanmagan</option>
-          {TARIFFS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-        </select>
-      </label>
+      <div className="field">
+        <span>Tarif</span>
+        <div className="quick">
+          <button type="button" className={`quick__btn ${tariff === '' ? 'is-active' : ''}`} onClick={() => setTariff('')}>Tanlanmagan</button>
+          {TARIFFS.map((t) => <button type="button" key={t.key} className={`quick__btn ${tariff === t.key ? 'is-active' : ''}`} onClick={() => setTariff(t.key)}>{t.label}</button>)}
+        </div>
+      </div>
     </Modal>
   )
 }

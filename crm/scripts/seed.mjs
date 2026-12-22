@@ -3,7 +3,7 @@ import { openStore, updateDocument } from '../netlify/lib/store.mjs'
 import { randomUUID } from 'node:crypto'
 
 const NAMES = ['Aziza Karimova', 'Bobur Yusupov', 'Dilnoza Rahimova', 'Sardor Aliyev', 'Madina Tursunova', 'Jasur Ergashev', 'Nodira Saidova', 'Otabek Qodirov', 'Shahlo Mirzayeva', 'Rustam Hasanov', 'Zilola Abdullayeva', 'Anvar Sobirov']
-const STATUS = ['new', 'new', 'sold', 'called', 'no_answer', 'negotiation', 'payment', 'rejected', 'sold', 'new', 'next_stream', 'sold']
+const STATUS = ['new', 'new', 'sold', 'no_answer', 'no_answer', 'negotiation', 'payment', 'rejected', 'sold', 'new', 'next_stream', 'sold']
 const CREATIVES = ['reel-02 Oylik foydangiz', 'reel-04 Nega bu kurs', 'reel-07 Excelda 8 ta fayl', null]
 const SIZES = ['6-20', '21-50', '1-5', '50+']
 const WHOS = ['ozim', 'ozim_va_moliyachi', 'xodim']

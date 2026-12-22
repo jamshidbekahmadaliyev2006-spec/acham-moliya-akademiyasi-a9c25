@@ -169,7 +169,7 @@ export default function Stats() {
             <Kpi label="Tushgan summa" value={formatMoney(s.revenue)} tone="good" hint="so‘m, sotilganlardan" />
             <Kpi label="Kutilayotgan" value={formatMoney(s.expected)} tone="warn" hint={`${s.pendingCount} ta to‘lov kutilmoqda`} />
             <Kpi label="Hali tegilmagan" value={s.untouched} tone={s.untouched > 5 ? 'warn' : 'info'} hint="status: Yangi" />
-            <Kpi label="Javob bermadi" value={s.noAnswer} tone="warn" hint="qayta qo‘ng‘iroq kerak" />
+            <Kpi label="Qayta aloqa" value={s.noAnswer} tone="warn" hint="qayta qo‘ng‘iroq kerak" />
             <Kpi label="Javob vaqti" value={s.avgReactionMs === null ? '—' : formatDuration(s.avgReactionMs)} tone={s.avgReactionMs !== null && s.avgReactionMs > 15 * 60_000 ? 'warn' : 'good'} hint="o‘rtacha, lid kelgandan" />
             <Kpi label="Lid narxi" value={s.cpl === null ? '—' : formatUsd(s.cpl)} hint={s.spend ? `xarajat ${formatUsd(s.spend)}` : 'xarajat kiritilmagan'} />
             <Kpi label="Mijoz narxi" value={s.cac === null ? '—' : formatUsd(s.cac)} hint="bitta sotuv uchun" />

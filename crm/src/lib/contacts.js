@@ -13,12 +13,12 @@ export const contactsOf = (lead) => (lead.history || []).filter((h) => h.by !== 
 /** Izohlar, eng yangisi birinchi. */
 export const commentsOf = (lead) => contactsOf(lead).filter((h) => h.comment).slice().reverse()
 
-/** Mijoz bilan haqiqatan gaplashilgan statuslar. "Yangi" va "Javob bermadi" — gaplashilmagan. */
+/** Birinchi aloqa qilingan statuslar: "Yangi" dan boshqasi (lidga albatta qo'ng'iroq qilinadi, natijasi statusda ko'rinadi). */
 export const TALKED = TALKED_STATUSES
 
 /**
- * talkedAt — mijoz bilan BIRINCHI marta gaplashilgan paytda yozilgan izoh/status vaqti ("bog'langan vaqt").
- * Javob bermagan urinishlar (noAnswer) bog'lanish hisoblanmaydi, faqat sanaladi.
+ * talkedAt — menejer lid bilan BIRINCHI marta aloqa qilgan paytda yozilgan izoh/status vaqti ("javob vaqti" shundan hisoblanadi).
+ * noAnswer — "Qayta aloqa" holatiga o'tkazilgan urinishlar soni.
  */
 export function contactInfo(lead, now = Date.now()) {
   const list = contactsOf(lead)

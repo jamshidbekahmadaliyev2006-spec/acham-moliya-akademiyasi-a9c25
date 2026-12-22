@@ -147,7 +147,7 @@ export function computeStats(leads, range, spend = {}, now = new Date()) {
   // Voronka
   const stages = [
     ['Lid', total],
-    ['Bog‘lanildi', items.filter((l) => reached(l, FUNNEL_REACHED.contacted)).length],
+    ['Ishlangan', items.filter((l) => reached(l, FUNNEL_REACHED.contacted)).length],
     ['Muzokara', items.filter((l) => reached(l, FUNNEL_REACHED.negotiation)).length],
     ['To‘lov kutilmoqda', items.filter((l) => reached(l, FUNNEL_REACHED.payment)).length],
     ['Sotildi', items.filter((l) => reached(l, FUNNEL_REACHED.sold)).length],

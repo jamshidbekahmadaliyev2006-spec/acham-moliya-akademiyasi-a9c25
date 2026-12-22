@@ -193,8 +193,8 @@ class _StatsPageState extends State<StatsPage> {
     // Voronka
     final stages = <(String, int)>[
       ('Lid', total),
-      ('Bog‘lanildi', items.where((l) => _reached(l, talkedStatuses)).length),
-      ('Muzokara', items.where((l) => _reached(l, const ['negotiation', 'agreed', 'payment', 'sold'])).length),
+      ('Ishlangan', items.where((l) => _reached(l, talkedStatuses)).length),
+      ('Muzokara', items.where((l) => _reached(l, const ['negotiation', 'payment', 'sold'])).length),
       ('To‘lov kutilmoqda', items.where((l) => _reached(l, const ['payment', 'sold'])).length),
       ('Sotildi', items.where((l) => _reached(l, const ['sold'])).length),
     ];
@@ -241,8 +241,6 @@ class _StatsPageState extends State<StatsPage> {
         _section('Bu davrda arizalar yo‘q', null, const SizedBox.shrink()),
         const SizedBox(height: 12),
       ],
-      _kpiCard('Jami leadlar', '$total', prevNote, Brand.text, wide: true, noteColor: prevColor),
-      const SizedBox(height: 12),
       GridView.count(
         crossAxisCount: 2,
         mainAxisSpacing: 12,
@@ -251,12 +249,13 @@ class _StatsPageState extends State<StatsPage> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         children: [
+          _kpiCard('Jami leadlar', '$total', prevNote, Brand.text, noteColor: prevColor),
           _kpiCard('Bugun', '$today', 'bugun kelgan arizalar', Brand.text),
           _kpiCard('Sotildi', '$sold', '$conversion% konversiya', _good),
           _kpiCard('Tushgan summa', formatMoney(revenue), 'so‘m, sotilganlardan', _good),
           _kpiCard('Kutilayotgan', formatMoney(expected), '${pendingList.length} ta to‘lov kutilmoqda', _warn),
           _kpiCard('Hali tegilmagan', '$fresh', 'status: Yangi', fresh > 5 ? _warn : statusOf('new').color),
-          _kpiCard('Javob bermadi', '$noAnswer', 'qayta qo‘ng‘iroq kerak', statusOf('no_answer').color),
+          _kpiCard('Qayta aloqa', '$noAnswer', 'qayta qo‘ng‘iroq kerak', statusOf('no_answer').color),
           _kpiCard('Javob vaqti', avgReact == null ? '—' : formatDuration(avgReact), 'o‘rtacha, lid kelgandan', avgReact != null && avgReact > const Duration(minutes: 15) ? _warn : _good),
           _kpiCard('Lid narxi', cpl == null ? '—' : formatUsd(cpl), spendTotal > 0 ? 'xarajat ${formatUsd(spendTotal)}' : 'xarajat kiritilmagan', Brand.text),
           _kpiCard('Mijoz narxi', cac == null ? '—' : formatUsd(cac), 'bitta sotuv uchun', Brand.text),

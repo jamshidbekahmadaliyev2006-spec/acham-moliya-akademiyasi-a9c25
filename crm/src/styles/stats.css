@@ -74,7 +74,6 @@
 
 @media (max-width: 1000px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
-  .kpis > .kpi:first-child { grid-column: 1 / -1; }
   .grid-main, .grid2, .grid3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {

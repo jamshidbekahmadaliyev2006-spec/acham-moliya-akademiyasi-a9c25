@@ -1,7 +1,7 @@
 // Lidlar bo'yicha biznes mantiq: tekshirish, yaratish, yangilash, o'chirish.
 import { randomUUID } from 'node:crypto'
 import { openStore, updateDocument } from './store.mjs'
-import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS } from '../../shared/constants.js'
+import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS, fixStatus, normalizeLead } from '../../shared/constants.js'
 
 const DOC = 'leads'
 const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n)
@@ -73,7 +73,7 @@ export async function listLeads() {
   const store = await openStore('crm')
   const cur = await store.getWithEtag(DOC)
   const leads = cur?.data?.leads || []
-  return leads.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+  return leads.map(normalizeLead).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
 }
 
 
@@ -83,10 +83,11 @@ export async function listLeads() {
  * - operator (owner): lid bilan birinchi aloqa qilgan foydalanuvchi o'zi biriktiriladi;
  * - status o'zgarmasdan ham faqat izoh yozish mumkin (har bir qo'ng'iroq natijasi tarixda alohida qoladi);
  * - nextContactAt: ISO vaqt = keyingi aloqa eslatmasi, null = eslatmani o'chirish;
- * - "Kelishildi"/"Rad etdi" bo'lsa eslatma o'z-o'zidan o'chadi.
+ * - "Sotildi"/"Rad etdi"/"Keyingi oqim" bo'lsa eslatma o'z-o'zidan o'chadi.
  * Tarix yozuvi: kind 'contact' (status/izoh) yoki 'reminder' (faqat eslatma qo'yildi) — "bog'langan vaqt" faqat 'contact' dan hisoblanadi.
  */
 export async function updateLead(id, patch, by, now = new Date()) {
+  if (patch.status !== undefined) patch = { ...patch, status: fixStatus(patch.status) } // eski ilovalar "called/agreed" yuborsa ham qabul qilinadi
   if (patch.status !== undefined && !STATUS_KEYS.includes(patch.status)) return { error: 'Status noto‘g‘ri', code: 400 }
   if (patch.tariff !== undefined && patch.tariff !== null && !TARIFF_KEYS.includes(patch.tariff)) return { error: 'Tarif noto‘g‘ri', code: 400 }
   let next // undefined = tegilmaydi, null = o'chirish, string = ISO
@@ -113,7 +114,7 @@ export async function updateLead(id, patch, by, now = new Date()) {
   const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
     const lead = doc.leads.find((l) => l.id === id)
     if (!lead) return { abort: true, error: 'Lid topilmadi', code: 404 }
-    const from = lead.status
+    const from = fixStatus(lead.status)
     const prevNext = lead.nextContactAt || null
     if (patch.status !== undefined) lead.status = patch.status
     if (patch.tariff !== undefined) lead.tariff = patch.tariff
@@ -146,7 +147,7 @@ export async function updateLead(id, patch, by, now = new Date()) {
     lead.updatedAt = at
     return { lead }
   })
-  return out.abort ? { error: out.error, code: out.code } : { lead: out.lead }
+  return out.abort ? { error: out.error, code: out.code } : { lead: normalizeLead(out.lead) }
 }
 
 export async function deleteLead(id) {

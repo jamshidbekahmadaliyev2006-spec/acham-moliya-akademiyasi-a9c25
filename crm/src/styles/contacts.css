@@ -147,3 +147,18 @@
 .field__input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 15px; }
 .field__input:focus { outline: 2px solid var(--purple); border-color: transparent; }
 .field__hint { font-size: 12px; font-weight: 400; color: var(--s-no_answer); }
+
+/* Sana/vaqt tanlagich (tizim oynasi o'rniga) */
+.wp { display: grid; gap: 10px; }
+.wp__days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.wp__days::-webkit-scrollbar { display: none; }
+.wp__day { flex: none; width: 62px; display: grid; justify-items: center; gap: 1px; padding: 8px 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--text); font: inherit; cursor: pointer; }
+.wp__day small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.wp__day b { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.wp__day.is-active { background: var(--purple); border-color: var(--purple); color: #fff; }
+.wp__day.is-active small { color: rgba(255,255,255,.8); }
+.wp__times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 132px; overflow-y: auto; padding: 2px; }
+.wp__time { padding: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.wp__time:disabled { opacity: .35; cursor: default; }
+.wp__time.is-active { background: var(--lav); border-color: var(--purple); color: var(--purple); font-weight: 700; }
+.wp__clear { justify-self: start; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; padding: 2px 0; }

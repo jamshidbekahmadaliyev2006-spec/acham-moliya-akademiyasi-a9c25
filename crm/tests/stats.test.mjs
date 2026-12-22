@@ -83,7 +83,7 @@ const step = (to, min = 10) => ({ at: new Date(2026, 11, 20, 10, min).toISOStrin
 
 test('pul: tushum faqat Sotildi, kutilayotgan faqat To‘lov kutilmoqda; kreativ va tarif jadvali', () => {
   const leads = [
-    mk({ status: 'sold', tariff: 'vip', amount: 27_000_000, creative: 'reel-02', history: [step('called'), step('sold', 40)] }),
+    mk({ status: 'sold', tariff: 'vip', amount: 27_000_000, creative: 'reel-02', history: [step('no_answer'), step('sold', 40)] }),
     mk({ status: 'sold', tariff: 'standart', amount: 5_000_000, creative: 'reel-02', history: [step('sold')] }),
     mk({ status: 'payment', tariff: 'premium', amount: 11_000_000, creative: 'reel-04', history: [step('payment')] }),
     mk({ status: 'rejected', rejectReason: 'Narx qimmat', creative: 'reel-04', history: [step('rejected')] }),
@@ -107,15 +107,15 @@ test('pul: tushum faqat Sotildi, kutilayotgan faqat To‘lov kutilmoqda; kreativ
 
 test('voronka har bosqichda kamayadi yoki teng qoladi', () => {
   const leads = [
-    mk({ status: 'sold', history: [step('called'), step('negotiation', 20), step('payment', 30), step('sold', 40)] }),
+    mk({ status: 'sold', history: [step('no_answer'), step('negotiation', 20), step('payment', 30), step('sold', 40)] }),
     mk({ status: 'payment', history: [step('negotiation'), step('payment', 20)] }),
     mk({ status: 'negotiation', history: [step('negotiation')] }),
-    mk({ status: 'rejected', history: [step('called'), step('rejected', 20)] }),
+    mk({ status: 'rejected', history: [step('no_answer'), step('rejected', 20)] }),
     mk({ status: 'no_answer', history: [step('no_answer')] }),
     mk({}),
   ]
   const f = computeStats(leads, { key: '7' }, {}, NOW).funnel
-  assert.deepEqual(f.map((r) => r.count), [6, 4, 3, 2, 1])
+  assert.deepEqual(f.map((r) => r.count), [6, 5, 3, 2, 1])
   for (let i = 1; i < f.length; i++) assert.ok(f[i].count <= f[i - 1].count)
 })
 

@@ -59,7 +59,7 @@ class _StatusFormState extends State<_StatusForm> {
   }
 
   bool get _isFinal => finalStatuses.contains(_status);
-  bool get _hasAmount => _status == 'agreed' || _status == 'payment' || _status == 'sold';
+  bool get _hasAmount => _status == 'payment' || _status == 'sold';
 
   void _setNext(DateTime? d) => setState(() {
         _next = d;
@@ -140,7 +140,7 @@ class _StatusFormState extends State<_StatusForm> {
                   final t = _comment.text.trim();
                   _comment.text = t.isEmpty ? q : '$t. $q';
                   _comment.selection = TextSelection.collapsed(offset: _comment.text.length);
-                  if (q == 'Ko‘tarmadi') setState(() => _status = 'no_answer');
+                  if (q == 'Ko‘tarmadi' || q == 'Telefon o‘chiq' || q == 'O‘zim qo‘ng‘iroq qilaman, dedi' || q == 'Band, keyin qo‘ng‘iroq qiling') setState(() => _status = 'no_answer');
                 },
               ),
           ]),

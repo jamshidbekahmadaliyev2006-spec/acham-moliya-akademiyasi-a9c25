@@ -27,10 +27,8 @@ class StatusDef {
 
 const statuses = <StatusDef>[
   StatusDef('new', 'Yangi', Color(0xFF2563EB)),
-  StatusDef('called', 'Qo‘ng‘iroq qilindi', Color(0xFF0D9488)),
-  StatusDef('no_answer', 'Javob bermadi', Color(0xFFB45309)),
+  StatusDef('no_answer', 'Qayta aloqa', Color(0xFFB45309)),
   StatusDef('negotiation', 'Muzokara', Color(0xFF7C3AED)),
-  StatusDef('agreed', 'Kelishildi', Color(0xFF16A34A)),
   StatusDef('payment', 'To‘lov kutilmoqda', Color(0xFFD97706)),
   StatusDef('sold', 'Sotildi', Color(0xFF15803D)),
   StatusDef('rejected', 'Rad etdi', Color(0xFFDC2626)),
@@ -39,8 +37,11 @@ const statuses = <StatusDef>[
 
 StatusDef statusOf(String key) => statuses.firstWhere((s) => s.key == key, orElse: () => statuses.first);
 
-const finalStatuses = ['agreed', 'sold', 'rejected', 'next_stream'];
-const talkedStatuses = ['called', 'negotiation', 'agreed', 'payment', 'sold', 'rejected', 'next_stream'];
+const finalStatuses = ['sold', 'rejected', 'next_stream'];
+const talkedStatuses = ['no_answer', 'negotiation', 'payment', 'sold', 'rejected', 'next_stream'];
+
+/// Eski statuslar: Qo‘ng‘iroq qilindi → Qayta aloqa, Kelishildi → To‘lov kutilmoqda.
+String fixStatus(String k) => k == 'called' ? 'no_answer' : (k == 'agreed' ? 'payment' : k);
 
 const tariffs = <String, String>{'standart': 'Standart', 'premium': 'Premium', 'vip': 'VIP'};
 
@@ -65,7 +66,7 @@ const whoLabels = <String, String>{
 
 const rejectReasons = <String>['Narx qimmat', 'Vaqti to‘g‘ri kelmadi', 'Qiziqmadi', 'Keyingi oqimda', 'Joylashuv uzoq'];
 
-const quickComments = <String>['Ko‘tarmadi', 'Band, keyin qo‘ng‘iroq qiling', 'Narx so‘radi', 'O‘ylab ko‘radi', 'Telegram yubordim'];
+const quickComments = <String>['Ko‘tarmadi', 'Telefon o‘chiq', 'O‘zim qo‘ng‘iroq qilaman, dedi', 'Band, keyin qo‘ng‘iroq qiling', 'Narx so‘radi', 'O‘ylab ko‘radi', 'Telegram yubordim'];
 
 String formatSum(int n) {
   final s = n.toString();
@@ -111,8 +112,8 @@ class HistoryEntry {
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
         at: _date(j['at']) ?? DateTime.now(),
         by: _str(j['by']),
-        from: _str(j['from']),
-        to: _str(j['to']),
+        from: fixStatus(_str(j['from'])),
+        to: fixStatus(_str(j['to'])),
         comment: _str(j['comment']),
         kind: _str(j['kind']),
         next: _date(j['next']),
@@ -159,7 +160,7 @@ class Lead {
         source: _str(j['source']),
         campaign: j['utm'] is Map ? _str((j['utm'] as Map)['campaign']) : '',
         lang: _str(j['lang']),
-        status: _str(j['status']).isEmpty ? 'new' : _str(j['status']),
+        status: _str(j['status']).isEmpty ? 'new' : fixStatus(_str(j['status'])),
         lastComment: _str(j['lastComment']),
         nextContactNote: _str(j['nextContactNote']),
         createdAt: _date(j['createdAt']) ?? DateTime.now(),
