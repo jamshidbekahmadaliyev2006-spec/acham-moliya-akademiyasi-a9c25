@@ -3,6 +3,7 @@ import { CONTACT } from './data'
 
 /* ---------- Analytics (ixtiyoriy: .env orqali) ---------- */
 const GA = import.meta.env.VITE_GA4_ID || ''
+const DEFAULT_ENDPOINT = 'https://aqcham-crmm.netlify.app/api/leads'
 const PX = import.meta.env.VITE_META_PIXEL_ID || ''
 window.dataLayer = window.dataLayer || []
 
@@ -69,7 +70,7 @@ async function postNetlifyForm(payload) {
  * Netlify Forms'ga zaxira sifatida yoziladi. Qaytaradi: { duplicate } — shu raqam avval ariza qoldirganmi.
  */
 export async function submitLead({ name, phone, source, company, company_size, who }) {
-  const endpoint = import.meta.env.VITE_LEAD_ENDPOINT
+  const endpoint = import.meta.env.VITE_LEAD_ENDPOINT || DEFAULT_ENDPOINT
   const utm = readUtm()
   const payload = { name, phone, source, company, company_size, who, lang: 'uz', ...utm }
   if (!endpoint) {
