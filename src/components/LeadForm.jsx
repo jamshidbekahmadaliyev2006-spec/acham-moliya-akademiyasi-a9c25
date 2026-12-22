@@ -76,7 +76,7 @@ export default function LeadForm({ id = 'ariza', source = 'landing' }) {
         <Picker id="whoBtn" label="Kursga kim qatnashadi?" title="Kim qatnashadi" options={WHOS}
           value={who} onChange={(v) => { setWho(v); clear('who') }} error={err.who} />
 
-        <input className="lf-hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
+        <input className="lf-hp" type="text" name="hp_trap_x1" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true"
           value={company} onChange={(e) => setCompany(e.target.value)} />
 
         <button className="go" type="submit" disabled={busy}>
