@@ -1,6 +1,7 @@
 // Lidlar bo'yicha biznes mantiq: tekshirish, yaratish, yangilash, o'chirish.
 import { randomUUID } from 'node:crypto'
 import { openStore, updateDocument } from './store.mjs'
+import { removeLeadAudio } from './calls.mjs'
 import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS, fixStatus, normalizeLead } from '../../shared/constants.js'
 
 const DOC = 'leads'
@@ -151,13 +152,16 @@ export async function updateLead(id, patch, by, now = new Date()) {
 }
 
 export async function deleteLead(id) {
+  let removed = null
   const store = await openStore('crm')
   const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
     const i = doc.leads.findIndex((l) => l.id === id)
     if (i < 0) return { abort: true, error: 'Lid topilmadi', code: 404 }
+    removed = doc.leads[i]
     doc.leads.splice(i, 1)
     return {}
   })
+  if (!out.abort && removed) await removeLeadAudio(removed).catch(() => {})
   return out.abort ? { error: out.error, code: out.code } : { ok: true }
 }
 

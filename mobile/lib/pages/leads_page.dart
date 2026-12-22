@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core.dart';
+import '../recorder.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'status_sheet.dart';
@@ -185,7 +186,10 @@ class LeadTile extends StatelessWidget {
                 minimumSize: const Size.fromHeight(40),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              onPressed: () => launchUrl(Uri(scheme: 'tel', path: lead.phone)),
+              onPressed: () async {
+                await Recorder.rememberCall(lead);
+                await launchUrl(Uri(scheme: 'tel', path: lead.phone));
+              },
               icon: const Icon(Icons.phone_outlined, size: 18),
               label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Qo‘ng‘iroq', maxLines: 1, softWrap: false, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
             ),

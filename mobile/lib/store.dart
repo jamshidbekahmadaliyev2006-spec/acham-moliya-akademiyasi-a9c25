@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'api.dart';
 import 'core.dart';
+import 'recorder.dart';
 
 /// Lidlar ombori: ilova ochiq bo'lganda har 5 soniyada jim yangilanadi (veb-CRM kabi).
 class Store extends ChangeNotifier with WidgetsBindingObserver {
@@ -21,6 +22,7 @@ class Store extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     refresh();
     _startTimer();
+    unawaited(Recorder.syncSoon(() => leads));
   }
 
   void _startTimer() {
@@ -33,6 +35,7 @@ class Store extends ChangeNotifier with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       refresh();
       _startTimer();
+      unawaited(Recorder.syncSoon(() => leads));
     } else if (state == AppLifecycleState.paused) {
       _timer?.cancel(); // fonda kuzatuvni xizmat (alerts.dart) bajaradi
     }

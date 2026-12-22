@@ -1,11 +1,14 @@
-import { BellRing, ChevronRight, Clock, Copy, MessageSquareText, Pencil, Phone, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { BellRing, ChevronRight, Clock, Copy, Headphones, MessageSquareText, Pencil, Phone, Trash2 } from 'lucide-react'
 import { STATUS_LABEL, TARIFF_LABEL, SIZE_LABEL, WHO_LABEL } from '../../shared/constants.js'
 import { formatDateTime, formatMoney, formatPhoneView } from '../lib/format.js'
 import { commentsOf, contactInfo, formatDuration, formatWhen, reactionTone, reminderState, reminderText } from '../lib/contacts.js'
 import { useToast } from './Toast.jsx'
+import CallsModal from './CallsModal.jsx'
 
 export default function LeadCard({ lead, now, onStatus, onHistory, onComments, onDelete }) {
   const toast = useToast()
+  const [showCalls, setShowCalls] = useState(false)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(lead.phone)
@@ -46,6 +49,7 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onComments, o
           {lead.status === 'rejected' && lead.rejectReason && <span className="tag tag--bad">Sabab: {lead.rejectReason}</span>}
           {lead.owner && <span className="tag">Operator: {lead.owner}</span>}
           {info.count > 0 && <span className="tag">{info.count} urinish</span>}
+          {lead.calls?.length > 0 && <button type="button" className="tag tag--call" onClick={() => setShowCalls(true)}><Headphones size={13} /> {lead.calls.length} ta yozuv</button>}
         </div>
         <dl className="times">
           <div><dt>Kelgan</dt><dd>{formatDateTime(lead.createdAt)}</dd></div>
@@ -89,6 +93,7 @@ export default function LeadCard({ lead, now, onStatus, onHistory, onComments, o
           <button className="icon-btn icon-btn--box icon-btn--danger" onClick={onDelete} aria-label="O‘chirish" title="O‘chirish"><Trash2 size={18} /></button>
         </div>
       </div>
+      {showCalls && <CallsModal lead={lead} onClose={() => setShowCalls(false)} />}
     </article>
   )
 }

@@ -30,6 +30,8 @@ perms = [
     'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
     'android.permission.RECEIVE_BOOT_COMPLETED',
     'android.permission.WAKE_LOCK',
+    'android.permission.READ_MEDIA_AUDIO',
+    'android.permission.READ_EXTERNAL_STORAGE',
 ]
 add = ''.join(f'    <uses-permission android:name="{p}"/>\n' for p in perms if p not in m)
 m = re.sub(r'(<manifest[^>]*>\s*\n)', lambda x: x.group(1) + add, m, count=1)

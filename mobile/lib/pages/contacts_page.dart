@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core.dart';
+import '../recorder.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'leads_page.dart';
@@ -97,7 +98,10 @@ class ContactsPage extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Qo‘ng‘iroq',
-            onPressed: () => launchUrl(Uri(scheme: 'tel', path: l.phone)),
+            onPressed: () async {
+              await Recorder.rememberCall(l);
+              await launchUrl(Uri(scheme: 'tel', path: l.phone));
+            },
             icon: const Icon(Icons.phone_outlined, color: Brand.purple),
           ),
         ]),

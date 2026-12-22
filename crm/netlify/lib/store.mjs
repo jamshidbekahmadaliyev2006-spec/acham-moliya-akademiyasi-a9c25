@@ -3,6 +3,7 @@ import { env } from './env.mjs'
 
 const memory = new Map() // `${store}/${key}` -> { value, etag }
 let etagCounter = 0
+const blobMemory = new Map() // `${store}/${key}` -> { bytes, meta }
 
 function memoryStore(name) {
   const k = (key) => `${name}/${key}`
@@ -62,4 +63,31 @@ export async function updateDocument(store, key, fallback, mutate, attempts = 6)
 
 export function __resetMemoryStore() {
   memory.clear()
+  blobMemory.clear()
+}
+
+/** Ikkilik fayllar (qo'ng'iroq yozuvlari) uchun alohida ombor. Prod: Netlify Blobs, test/lokal: xotira. */
+export async function putBlob(name, key, bytes, meta = {}) {
+  if (env('CRM_STORE') === 'memory') {
+    blobMemory.set(`${name}/${key}`, { bytes: Buffer.from(bytes), meta })
+    return
+  }
+  const { getStore } = await import('@netlify/blobs')
+  await getStore({ name, consistency: 'strong' }).set(key, bytes, { metadata: meta })
+}
+export async function getBlob(name, key) {
+  if (env('CRM_STORE') === 'memory') {
+    const row = blobMemory.get(`${name}/${key}`)
+    return row ? { bytes: row.bytes, meta: row.meta } : null
+  }
+  const { getStore } = await import('@netlify/blobs')
+  const res = await getStore({ name, consistency: 'strong' }).getWithMetadata(key, { type: 'arrayBuffer' })
+  return res ? { bytes: Buffer.from(res.data), meta: res.metadata || {} } : null
+}
+export async function delBlob(name, key) {
+  if (env('CRM_STORE') === 'memory') return void blobMemory.delete(`${name}/${key}`)
+  try {
+    const { getStore } = await import('@netlify/blobs')
+    await getStore({ name, consistency: 'strong' }).delete(key)
+  } catch {}
 }
