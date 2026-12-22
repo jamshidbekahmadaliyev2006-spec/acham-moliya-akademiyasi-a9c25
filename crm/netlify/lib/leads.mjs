@@ -31,8 +31,8 @@ export function parseNewLead(input) {
         campaign: clip(input.utm_campaign, LIMITS.utm),
       },
       lang: clip(input.lang, 5).toLowerCase() || 'uz',
-      // Reklama kreativi (landing havolasidagi utm_content) va saralash savollari — hammasi ixtiyoriy.
-      creative: clip(input.creative ?? input.utm_content, LIMITS.utm) || null,
+      // Reklama kreativi (Facebook e'lon ID'si yoki utm_content) va saralash savollari — hammasi ixtiyoriy.
+      creative: clip(input.creative || input.ad_id || input.utm_content, LIMITS.utm) || null,
       companySize: SIZE_KEYS.includes(input.company_size ?? input.companySize) ? input.company_size ?? input.companySize : null,
       who: WHO_KEYS.includes(input.who) ? input.who : null,
     },

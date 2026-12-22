@@ -47,13 +47,32 @@ export const phoneValid = (v) => phoneDigits(v).length === 12
 /* ---------- Ariza yuborish ----------
    1) VITE_LEAD_ENDPOINT berilsa — shunga JSON POST (Apps Script, bot, webhook)
    2) bo'lmasa — Netlify Forms (netlify.com > Forms bo'limida ko'rinadi) */
-/** Reklama manbasi: ?utm_source=...&utm_medium=...&utm_campaign=... (sessiya davomida saqlanadi) */
+/** Reklama manbasi: ?utm_source=...&utm_campaign=... va Facebook e'lon ID'si (sessiya davomida saqlanadi) */
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
+// Facebook e'lon ID'si turli nomlarda kelishi mumkin — hammasini qabul qilamiz (birinchisi ustun)
+const AD_ID_KEYS = ['ad_id', 'adid', 'fb_ad_id', 'ads_id', 'ad.id', 'utm_id', 'utm_term']
+const longId = (v) => /^\d{10,25}$/.test(String(v || '').trim())
+
+/** E'lon (kreativ) ID'si: nomi ma'lum parametrlardan, topilmasa — uzun raqamli ad* parametrdan. */
+function findAdId(q) {
+  for (const k of AD_ID_KEYS) {
+    const v = (q.get(k) || '').trim()
+    if (v && (k !== 'utm_id' && k !== 'utm_term' ? true : longId(v))) return v
+  }
+  for (const [k, v] of q.entries()) if (/ad/i.test(k) && !/adset|campaign/i.test(k) && longId(v)) return v.trim()
+  return ''
+}
+
 function readUtm() {
-  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
   try {
     const q = new URLSearchParams(location.search)
-    if (keys.some((k) => q.get(k))) sessionStorage.setItem('utm', JSON.stringify(Object.fromEntries(keys.map((k) => [k, q.get(k) || '']))))
-    return JSON.parse(sessionStorage.getItem('utm') || '{}')
+    const adId = findAdId(q)
+    if (UTM_KEYS.some((k) => q.get(k)) || adId) {
+      sessionStorage.setItem('utm', JSON.stringify({ ...Object.fromEntries(UTM_KEYS.map((k) => [k, q.get(k) || ''])), ad_id: adId }))
+    }
+    const saved = JSON.parse(sessionStorage.getItem('utm') || '{}')
+    // CRM'dagi "Kreativ" — avvalo e'lon ID'si, bo'lmasa utm_content
+    return { ...saved, creative: saved.ad_id || saved.utm_content || '' }
   } catch {
     return {}
   }
