@@ -1,4 +1,4 @@
-import { STATUSES, TARIFFS, SIZES, WHO, FUNNEL_REACHED } from '../../shared/constants.js'
+import { STATUSES, TARIFFS, SIZE_LABEL, WHO_LABEL, FUNNEL_REACHED } from '../../shared/constants.js'
 import { dayKey } from './format.js'
 import { contactInfo } from './contacts.js'
 
@@ -120,8 +120,8 @@ export function computeStats(leads, range, spend = {}, now = new Date()) {
 
   const tariffLabel = Object.fromEntries(TARIFFS.map((t) => [t.key, t.label]))
   const statusLabel = Object.fromEntries(STATUSES.map((s) => [s.key, s.label]))
-  const sizeLabel = Object.fromEntries(SIZES.map((s) => [s.key, s.label]))
-  const whoLabel = Object.fromEntries(WHO.map((w) => [w.key, w.label]))
+  const sizeLabel = SIZE_LABEL
+  const whoLabel = WHO_LABEL
 
   // Kreativ bo'yicha jadval
   const byCreativeMap = new Map()

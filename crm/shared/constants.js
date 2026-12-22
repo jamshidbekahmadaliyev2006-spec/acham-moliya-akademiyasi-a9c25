@@ -34,30 +34,32 @@ export const TARIFF_KEYS = TARIFFS.map((t) => t.key)
 export const TARIFF_LABEL = Object.fromEntries(TARIFFS.map((t) => [t.key, t.label]))
 
 export const SIZES = [
-  { key: '1-20', label: '1–20 xodim' },
-  { key: '20-40', label: '20–40 xodim' },
-  { key: '40-60', label: '40–60 xodim' },
-  { key: '60+', label: '60 dan yuqori' },
-]
-// eski kalitlar (avval yig‘ilgan lidlar uchun) — tanlovda ko‘rinmaydi, lekin o‘qiladi
-const SIZES_OLD = [
   { key: '1-5', label: '1–5 xodim' },
   { key: '6-20', label: '6–20 xodim' },
   { key: '21-50', label: '21–50 xodim' },
   { key: '50+', label: '50+ xodim' },
 ]
-export const SIZE_KEYS = [...SIZES, ...SIZES_OLD].map((s) => s.key)
-export const SIZE_LABEL = Object.fromEntries([...SIZES, ...SIZES_OLD].map((s) => [s.key, s.label]))
+// boshqa kalitlar (oldin yig‘ilgan lidlar uchun) — tanlovda ko‘rinmaydi, lekin o‘qiladi
+const SIZES_EXTRA = [
+  { key: '1-20', label: '1–20 xodim' },
+  { key: '20-40', label: '20–40 xodim' },
+  { key: '40-60', label: '40–60 xodim' },
+  { key: '60+', label: '60 dan yuqori' },
+]
+export const SIZE_KEYS = [...SIZES, ...SIZES_EXTRA].map((s) => s.key)
+export const SIZE_LABEL = Object.fromEntries([...SIZES, ...SIZES_EXTRA].map((s) => [s.key, s.label]))
 
 export const WHO = [
   { key: 'ozim', label: 'O‘zim' },
+  { key: 'ozim_va_moliyachi', label: 'O‘zim + moliyachi' },
+  { key: 'xodim', label: 'Faqat xodim' },
+]
+const WHO_EXTRA = [
   { key: 'ozim_va_xodim', label: 'O‘zim + xodimim' },
-  { key: 'xodim', label: 'Xodim' },
   { key: 'boshqa', label: 'Boshqa' },
 ]
-const WHO_OLD = [{ key: 'ozim_va_moliyachi', label: 'O‘zim + moliyachi' }]
-export const WHO_KEYS = [...WHO, ...WHO_OLD].map((w) => w.key)
-export const WHO_LABEL = Object.fromEntries([...WHO, ...WHO_OLD].map((w) => [w.key, w.label]))
+export const WHO_KEYS = [...WHO, ...WHO_EXTRA].map((w) => w.key)
+export const WHO_LABEL = Object.fromEntries([...WHO, ...WHO_EXTRA].map((w) => [w.key, w.label]))
 
 export const REJECT_REASONS = ['Narx qimmat', 'Vaqti to‘g‘ri kelmadi', 'Qiziqmadi', 'Keyingi oqimda', 'Joylashuv uzoq']
 
