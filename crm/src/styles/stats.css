@@ -108,3 +108,15 @@
 .spendlist li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1eef8; }
 .spendlist button { background: none; border: 0; padding: 0; color: var(--purple); font-size: 14px; }
 @media (max-width: 1000px) { .grid2--even, .grid-set { grid-template-columns: 1fr; } }
+
+/* Telefonda sahifa kengayib ketmasin (davr tugmalari va kiritish maydonlari ekrandan chiqmasin) */
+.page__head > *, .page__tools { min-width: 0; }
+.page__tools { max-width: 100%; }
+@media (max-width: 700px) {
+  .page__tools { flex: 1 1 100%; }
+  .seg--scroll { width: 100%; }
+}
+.setrow > * { min-width: 0; }
+.setrow .field__input, .field--inline .field__input { width: 100%; min-width: 0; box-sizing: border-box; }
+.field--inline { min-width: 0; flex: 1 1 120px; }
+.grid-set > *, .grid2 > *, .grid3 > *, .grid-main > * { min-width: 0; }
