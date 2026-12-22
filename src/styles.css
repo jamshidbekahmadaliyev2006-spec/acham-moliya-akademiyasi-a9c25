@@ -43,7 +43,7 @@ button,input{font:inherit;color:inherit}
 .intro{padding-top:.8rem}
 @media (min-width:58.0625rem){.intro{position:sticky;top:6rem}}
 @media (max-width:58rem){
-  .shell{grid-template-columns:1fr;gap:1.6rem;padding-top:1.5rem;align-items:start}
+  .shell{grid-template-columns:1fr;gap:1.6rem;padding-top:.25rem;align-items:start}
 }
 
 .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--violet-soft);
