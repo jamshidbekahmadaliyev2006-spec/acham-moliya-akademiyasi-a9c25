@@ -122,7 +122,6 @@ class _HomePageState extends State<HomePage> {
           ),
           body: IndexedStack(index: _tab, children: pages),
           bottomNavigationBar: NavigationBar(
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
             selectedIndex: _tab,
             onDestinationSelected: (i) => setState(() => _tab = i),
             destinations: const [
