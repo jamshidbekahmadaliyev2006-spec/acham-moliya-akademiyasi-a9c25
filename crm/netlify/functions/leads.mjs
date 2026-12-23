@@ -4,7 +4,7 @@
 import { requireSession } from '../lib/auth.mjs'
 import { json, fail, readJson, clientIp, corsHeaders } from '../lib/http.mjs'
 import { rateLimit } from '../lib/ratelimit.mjs'
-import { parseNewLead, createLead, listLeads, updateLead, deleteLead } from '../lib/leads.mjs'
+import { parseNewLead, parseManualLead, createLead, listLeads, updateLead, deleteLead } from '../lib/leads.mjs'
 
 const LEAD_MAX_PER_HOUR = 10
 
@@ -14,6 +14,20 @@ export default async function handler(req, context) {
   const cors = corsHeaders(req)
 
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+
+  // --- Qo'lda lid qo'shish (CRM ichidan, sessiya bilan) ---
+  // Landing bu sarlavhani yubormaydi, shuning uchun ommaviy forma yo'li o'zgarmaydi.
+  if (req.method === 'POST' && !id && req.headers.get('x-requested-with') === 'crm') {
+    const auth = requireSession(req, { mutating: true })
+    if (auth.error === 'unauthorized') return fail(401, 'Kirish talab etiladi', cors)
+    if (auth.error) return fail(403, 'Ruxsat yo‘q', cors)
+    const body = await readJson(req)
+    if (!body) return fail(400, 'So‘rov noto‘g‘ri', cors)
+    const parsed = parseManualLead(body)
+    if (parsed.error) return fail(400, parsed.error, cors)
+    const res = await createLead(parsed.value, new Date(), { by: auth.session.username, comment: parsed.comment })
+    return json({ ok: true, duplicate: res.duplicate, id: res.id }, 201, cors)
+  }
 
   // --- Ommaviy: yangi ariza ---
   if (req.method === 'POST' && !id) {

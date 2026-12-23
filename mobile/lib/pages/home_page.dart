@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../core.dart';
 import '../store.dart';
 import '../widgets.dart';
+import '../recorder.dart';
+import 'add_lead_sheet.dart';
 import 'contacts_page.dart';
 import 'leads_page.dart';
 import 'stats_page.dart';
@@ -20,6 +22,15 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _tab = 0;
+  bool _rec = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Recorder.enabled().then((v) {
+      if (mounted) setState(() => _rec = v);
+    });
+  }
 
   /// Qo'ng'iroqcha: 24 soat ichidagi eslatmalar + yangi (hali qo'ng'iroq qilinmagan) arizalar.
   List<Lead> _alerts(List<Lead> all) {
@@ -112,15 +123,31 @@ class _HomePageState extends State<HomePage> {
               PopupMenuButton<String>(
                 onSelected: (v) {
                   if (v == 'logout') widget.onLogout();
+                  if (v == 'rec') {
+                    final next = !_rec;
+                    setState(() => _rec = next);
+                    Recorder.setEnabled(next);
+                    if (next) Recorder.askPermission();
+                  }
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(enabled: false, child: Text(widget.user)),
+                  PopupMenuItem(value: 'rec', child: Text(_rec ? 'Qo‘ng‘iroq yozuvlari: yoqilgan' : 'Qo‘ng‘iroq yozuvlari: o‘chirilgan')),
                   const PopupMenuItem(value: 'logout', child: Text('Chiqish')),
                 ],
               ),
             ],
           ),
           body: IndexedStack(index: _tab, children: pages),
+          floatingActionButton: _tab == 0
+              ? FloatingActionButton.extended(
+                  backgroundColor: Brand.purple,
+                  foregroundColor: Colors.white,
+                  onPressed: () => showAddLeadSheet(context, widget.store),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Lid qo‘shish'),
+                )
+              : null,
           bottomNavigationBar: NavigationBar(
             selectedIndex: _tab,
             onDestinationSelected: (i) => setState(() => _tab = i),

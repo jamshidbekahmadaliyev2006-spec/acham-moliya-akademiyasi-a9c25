@@ -43,6 +43,7 @@ const talkedStatuses = ['no_answer', 'negotiation', 'payment', 'sold', 'rejected
 /// Eski statuslar: Qo‘ng‘iroq qilindi → Qayta aloqa, Kelishildi → To‘lov kutilmoqda.
 String fixStatus(String k) => k == 'called' ? 'no_answer' : (k == 'agreed' ? 'payment' : k);
 
+const manualSources = <String, String>{'instagram': 'Instagram', 'telegram': 'Telegram', 'facebook': 'Facebook', 'tiktok': 'TikTok', 'youtube': 'YouTube', 'tavsiya': 'Tavsiya', 'telefon': 'Telefon qo‘ng‘irog‘i', 'boshqa': 'Boshqa'};
 const tariffs = <String, String>{'standart': 'Standart', 'premium': 'Premium', 'vip': 'VIP'};
 
 const sizeLabels = <String, String>{

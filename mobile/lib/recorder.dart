@@ -25,6 +25,22 @@ class Recorder {
     '/storage/emulated/0/Music/Recordings/Call',
   ];
   static bool _busy = false;
+  static const _enabledKey = 'rec_enabled';
+
+  /// Yozuvlarni CRM'ga yuklash yoqilganmi (standart: yoqilgan). O'chirilsa, ilovaning boshqa qismlariga ta'sir qilmaydi.
+  static Future<bool> enabled() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_enabledKey) ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setEnabled(bool v) async {
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_enabledKey, v);
+    } catch (_) {}
+  }
 
   static Future<bool> hasPermission() async {
     try {
@@ -49,6 +65,7 @@ class Recorder {
   /// "Qo'ng'iroq" bosilganda chaqiriladi: qaysi lidga, qachon qo'ng'iroq qilinganini eslab qoladi.
   static Future<void> rememberCall(Lead lead) async {
     try {
+      if (!await enabled()) return;
       final p = await SharedPreferences.getInstance();
       final now = DateTime.now().millisecondsSinceEpoch;
       final list = _readList(p.getString(_pendingKey)).where((e) => now - (e['at'] as int) < 2 * 86400000).toList();
@@ -70,6 +87,7 @@ class Recorder {
     if (_busy || leads == null || leads.isEmpty) return;
     _busy = true;
     try {
+      if (!await enabled()) return;
       if (!await hasPermission()) return;
       final tok = await Api.token();
       if (tok == null) return;

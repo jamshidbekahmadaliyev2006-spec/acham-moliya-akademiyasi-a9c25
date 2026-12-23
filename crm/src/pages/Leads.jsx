@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Clock3, FileSpreadsheet, Search } from 'lucide-react'
+import { Clock3, FileSpreadsheet, Plus, Search } from 'lucide-react'
 import { STATUSES } from '../../shared/constants.js'
 import { useOutletContext } from 'react-router-dom'
 import { api } from '../lib/api.js'
@@ -9,6 +9,7 @@ import StatusModal from '../components/StatusModal.jsx'
 import HistoryModal from '../components/HistoryModal.jsx'
 import CommentsModal from '../components/CommentsModal.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
+import AddLeadModal from '../components/AddLeadModal.jsx'
 import Seats from '../components/Seats.jsx'
 import { formatDuration } from '../lib/contacts.js'
 import { useToast } from '../components/Toast.jsx'
@@ -18,6 +19,7 @@ export default function Leads() {
   const { leads, setLeads, error, refresh, now, settings } = useOutletContext()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [adding, setAdding] = useState(false)
   const [dialog, setDialog] = useState(null) // { type: 'status'|'history'|'delete', lead }
   const [busy, setBusy] = useState(false)
 
@@ -90,10 +92,12 @@ export default function Leads() {
       <div className="page__head">
         <h1>Leadlar <span className="muted">({counts.all})</span></h1>
         <div className="page__tools">
+          <button className="btn btn--primary" onClick={() => setAdding(true)}><Plus size={15} /> Lid qo‘shish</button>
           <button className="btn btn--ghost" onClick={() => downloadExcel(visible).catch(() => toast('Excel yaratib bo‘lmadi', 'err'))} disabled={!visible.length}><FileSpreadsheet size={15} /> Excel</button>
         </div>
       </div>
 
+      {adding && <AddLeadModal onClose={() => setAdding(false)} onDone={refresh} />}
       <Seats leads={leads} settings={settings} />
       {waiting && waiting.ms > 30 * 60_000 && (
         <div className="wait" role="status">

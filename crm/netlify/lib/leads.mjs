@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { openStore, updateDocument } from './store.mjs'
 import { removeLeadAudio } from './calls.mjs'
-import { STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS, fixStatus, normalizeLead } from '../../shared/constants.js'
+import { MANUAL_SOURCE_KEYS, STATUS_KEYS, STATUS_LABEL, TARIFF_KEYS, LIMITS, FINAL_STATUSES, SIZE_KEYS, WHO_KEYS, fixStatus, normalizeLead } from '../../shared/constants.js'
 
 const DOC = 'leads'
 const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n)
@@ -43,7 +43,17 @@ export function parseNewLead(input) {
 const emptyDoc = () => ({ leads: [] })
 
 /** Yangi lid; xuddi shu telefon raqam bo'lsa — yangi lid ochilmaydi, tarixga yoziladi. */
-export async function createLead(parsed, now = new Date()) {
+export function parseManualLead(input) {
+  const parsed = parseNewLead({ ...input, source: undefined })
+  if (parsed.error) return parsed
+  const source = MANUAL_SOURCE_KEYS.includes(input.source) ? input.source : 'boshqa'
+  return { value: { ...parsed.value, source }, comment: clip(input.comment, 500) }
+}
+
+/** opts.by — kim qo'shdi (qo'lda bo'lsa operator nomi), opts.comment — ixtiyoriy izoh. */
+export async function createLead(parsed, now = new Date(), opts = {}) {
+  const by = opts.by || 'sayt'
+  const comment = opts.comment || ''
   const store = await openStore('crm')
   const at = now.toISOString()
   const out = await updateDocument(store, DOC, emptyDoc(), (doc) => {
@@ -51,7 +61,7 @@ export async function createLead(parsed, now = new Date()) {
     if (existing) {
       existing.repeatCount = (existing.repeatCount || 0) + 1
       existing.updatedAt = at
-      existing.history.push({ at, by: 'sayt', from: existing.status, to: existing.status, comment: 'Qayta ariza qoldirdi' })
+      existing.history.push({ at, by, from: existing.status, to: existing.status, comment: opts.by ? ['Qayta murojaat (qo‘lda qo‘shildi)', comment].filter(Boolean).join('. ') : 'Qayta ariza qoldirdi' })
       return { id: existing.id, duplicate: true }
     }
     const lead = {
@@ -61,8 +71,8 @@ export async function createLead(parsed, now = new Date()) {
       createdAt: at,
       updatedAt: at,
       repeatCount: 0,
-      lastComment: null,
-      history: [{ at, by: 'sayt', from: null, to: 'new', comment: '' }],
+      lastComment: comment || null,
+      history: [{ at, by, from: null, to: 'new', comment }],
     }
     doc.leads.push(lead)
     return { id: lead.id, duplicate: false }

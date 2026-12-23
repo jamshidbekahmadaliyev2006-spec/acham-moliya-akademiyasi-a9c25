@@ -32,6 +32,19 @@ export const FUNNEL_REACHED = {
 export const STATUS_KEYS = STATUSES.map((s) => s.key)
 export const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.key, s.label]))
 
+// Qo'lda lid qo'shishda tanlanadigan manbalar (CRM'dagi "Manba" yorlig'i shu kalit bilan chiqadi)
+export const MANUAL_SOURCES = [
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'telegram', label: 'Telegram' },
+  { key: 'facebook', label: 'Facebook' },
+  { key: 'tiktok', label: 'TikTok' },
+  { key: 'youtube', label: 'YouTube' },
+  { key: 'tavsiya', label: 'Tavsiya' },
+  { key: 'telefon', label: 'Telefon qo‘ng‘irog‘i' },
+  { key: 'boshqa', label: 'Boshqa' },
+]
+export const MANUAL_SOURCE_KEYS = MANUAL_SOURCES.map((s) => s.key)
+
 export const TARIFFS = [
   { key: 'standart', label: 'Standart' },
   { key: 'premium', label: 'Premium' },

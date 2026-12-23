@@ -84,6 +84,14 @@ class Api {
     return Lead.fromJson(Map<String, dynamic>.from(data['lead'] as Map));
   }
 
+  /// Qo'lda lid qo'shish. Qaytaradi: shu raqam avval bor bo'lganmi (duplicate).
+  static Future<bool> createLead(Map<String, dynamic> body) async {
+    final t = await token();
+    if (t == null) throw ApiException(401, 'Kirish talab etiladi');
+    final data = await _send('POST', '/api/leads', body: body, token: t);
+    return data['duplicate'] == true;
+  }
+
   static Future<void> delete(String id) async {
     final t = await token();
     if (t == null) throw ApiException(401, 'Kirish talab etiladi');
